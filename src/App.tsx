@@ -1004,6 +1004,142 @@ function VideoPanel() {
   )
 }
 
+function buildMagneticPath(height: number, centerX: number, amp: number, centerY: number) {
+  if (Math.abs(amp) < 0.05) return `M ${centerX} 0 L ${centerX} ${height}`
+
+  const sigma = 78
+  const step = 16
+  const points: Array<{ x: number; y: number }> = []
+
+  for (let y = 0; y < height; y += step) {
+    const dist = y - centerY
+    const taper = Math.min(1, y / 44, (height - y) / 44)
+    const offset = amp * Math.exp(-(dist * dist) / (2 * sigma * sigma)) * taper
+    points.push({ x: centerX + offset, y })
+  }
+  points.push({ x: centerX, y: height })
+
+  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const midX = (points[i].x + points[i + 1].x) / 2
+    const midY = (points[i].y + points[i + 1].y) / 2
+    d += ` Q ${points[i].x.toFixed(2)} ${points[i].y.toFixed(2)} ${midX.toFixed(2)} ${midY.toFixed(2)}`
+  }
+  const last = points[points.length - 1]
+  return `${d} L ${last.x.toFixed(2)} ${last.y.toFixed(2)}`
+}
+
+function MagneticDivider({ sidebarRef }: { sidebarRef: React.RefObject<HTMLElement | null> }) {
+  const pathRef = useRef<SVGPathElement>(null)
+  const [height, setHeight] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight))
+
+  useEffect(() => {
+    const sidebar = sidebarRef.current
+    const path = pathRef.current
+    if (!sidebar || !path) return
+
+    const width = 120
+    const centerX = width / 2
+    let boundaryX = sidebar.getBoundingClientRect().left
+    let viewHeight = window.innerHeight
+    let curAmp = 0
+    let targetAmp = 0
+    let velocity = 0
+    let curY = viewHeight / 2
+    let targetY = viewHeight / 2
+    let frame: number | null = null
+
+    const updateMetrics = () => {
+      const rect = sidebar.getBoundingClientRect()
+      boundaryX = rect.left
+      viewHeight = window.innerHeight
+      setHeight(viewHeight)
+      if (Math.abs(curAmp) < 0.05) {
+        path.setAttribute('d', `M ${centerX} 0 L ${centerX} ${viewHeight}`)
+      }
+    }
+
+    const renderFrame = () => {
+      const force = (targetAmp - curAmp) * 0.16
+      velocity = (velocity + force) * 0.78
+      curAmp += velocity
+      curY += (targetY - curY) * 0.24
+
+      path.setAttribute('d', buildMagneticPath(viewHeight, centerX, curAmp, curY))
+      const intensity = Math.min(0.56, (Math.abs(curAmp) / 22) * 0.56)
+      path.style.opacity = (0.24 + intensity).toFixed(3)
+
+      if (Math.abs(targetAmp - curAmp) < 0.04 && Math.abs(velocity) < 0.02 && targetAmp === 0) {
+        curAmp = 0
+        velocity = 0
+        path.setAttribute('d', `M ${centerX} 0 L ${centerX} ${viewHeight}`)
+        path.style.opacity = '0.24'
+        frame = null
+        return
+      }
+
+      frame = requestAnimationFrame(renderFrame)
+    }
+
+    const scheduleFrame = () => {
+      if (frame === null) frame = requestAnimationFrame(renderFrame)
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (reduceMotion || window.innerWidth <= 800 || event.pointerType === 'touch') return
+      const dx = event.clientX - boundaryX
+      const maxDist = 140
+      if (Math.abs(dx) < maxDist) {
+        const norm = 1 - Math.abs(dx) / maxDist
+        const nextTarget = dx * 0.78 * Math.pow(norm, 1.35)
+        if (Math.abs(curAmp) < 0.1 && targetAmp === 0) curY = event.clientY
+        targetAmp = nextTarget
+        targetY = event.clientY
+      } else {
+        targetAmp = 0
+      }
+      scheduleFrame()
+    }
+
+    const resetLine = () => {
+      targetAmp = 0
+      scheduleFrame()
+    }
+
+    updateMetrics()
+    const resizeObserver = new ResizeObserver(updateMetrics)
+    resizeObserver.observe(sidebar)
+    window.addEventListener('resize', updateMetrics)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('mouseleave', resetLine)
+    window.addEventListener('blur', resetLine)
+
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      resizeObserver.disconnect()
+      window.removeEventListener('resize', updateMetrics)
+      window.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('mouseleave', resetLine)
+      window.removeEventListener('blur', resetLine)
+    }
+  }, [sidebarRef])
+
+  return (
+    <svg
+      className="column-divider"
+      viewBox={`0 0 120 ${height}`}
+      width="120"
+      height={height}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path ref={pathRef} d={`M 60 0 L 60 ${height}`} fill="none" stroke="currentColor" strokeWidth="1" style={{ opacity: 0.24 }} />
+    </svg>
+  )
+}
+
 export default function App() {
   const [isLoading, setIsLoading] = useState(true)
   const [audience, setAudience] = useState('For everyone')
@@ -1017,6 +1153,7 @@ export default function App() {
   ))
   const audienceRowRef = useRef<HTMLDivElement>(null)
   const audienceButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const sidebarRef = useRef<HTMLElement>(null)
   const [indicatorPosition, setIndicatorPosition] = useState<{ left: number; top: number } | null>(null)
   const palette = useMemo(() => themeAt(theme), [theme])
 
@@ -1127,7 +1264,7 @@ export default function App() {
         <button className={`menu-button ${menuOpen ? 'open' : ''}`} aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><i /><i /></button>
       </header>
 
-      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+      <aside ref={sidebarRef} className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <button className="wordmark desktop-wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
           <span className="wordmark-mark">A</span>
           <span className="wordmark-dot" aria-hidden="true" />
@@ -1140,6 +1277,7 @@ export default function App() {
         </nav>
         <ThemeControl value={theme} onChange={setTheme} />
       </aside>
+      <MagneticDivider sidebarRef={sidebarRef} />
 
       <main className={activeProject ? 'project-main' : ''}>
         {activeProject ? (

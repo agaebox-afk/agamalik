@@ -21,6 +21,7 @@ button { color: inherit; }
   100% { opacity: 0; visibility: hidden; }
 }
 .sidebar { position: fixed; top: 0; bottom: 0; right: 0; left: auto; width: var(--rail-width); height: 100%; height: 100dvh; max-height: 100dvh; --sidebar-pad-x: clamp(24px, 3.5vw, 48px); padding: clamp(24px, 4vh, 40px) var(--sidebar-pad-x); display: flex; flex-direction: column; align-items: flex-end; z-index: 20; background: var(--bg); overflow: hidden; overscroll-behavior: none; touch-action: none; transition: background-color .4s ease, color .4s ease; }
+.column-divider { position: fixed; top: 0; bottom: 0; right: calc(var(--rail-width) - 60px); width: 120px; height: 100dvh; pointer-events: none; z-index: 25; color: var(--text); overflow: visible; }
 .sidebar button, .sidebar a, .sidebar input { touch-action: manipulation; }
 .wordmark { appearance: none; position: relative; border: 0; background: none; padding: 0; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; text-align: left; cursor: pointer; display: inline-flex; align-items: baseline; width: fit-content; white-space: nowrap; user-select: none; -webkit-user-select: none; }
 .wordmark-mark { display: inline-block; flex: 0 0 auto; }
@@ -309,6 +310,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .sidebar { width: 100%; top: 64px; bottom: auto; left: 0; right: 0; align-items: flex-end; height: calc(100dvh - 64px); max-height: calc(100dvh - 64px); padding: 28px 20px 24px; transform: translateX(100%); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; transition: transform .3s ease, background-color .4s ease; }
   .sidebar.open { transform: translateX(0); }
   .desktop-wordmark { display: none; }
+  .column-divider { display: none; }
   .sidebar nav { margin: 0; gap: 4px; align-items: flex-end; text-align: right; }
   .sidebar nav button { font-size: 30px; letter-spacing: -.03em; text-align: right; }
   .theme-control { align-items: flex-end; padding-top: 20px; }

@@ -88,7 +88,7 @@ section { min-height: 70vh; padding: 80px 0 180px; scroll-margin-top: 20px; }
 .control-icon.pause::after { right: 2px; }
 .speaker-icon { width: 14px; height: 14px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes copyIn { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
-.section-title { font-size: clamp(52px, 6.5vw, 104px); line-height: .98; letter-spacing: -.055em; font-weight: 500; margin: 0 0 92px; }
+.section-title { font-size: clamp(43.2px, 4.41vw, 70.2px); line-height: 1.03; letter-spacing: -.045em; font-weight: 400; margin: 0 0 92px; }
 .beyond-title-word { display: inline-block; }
 .work-list { border-bottom: 1px solid var(--border); }
 .work-showcase-row { min-width: 0; }
@@ -215,7 +215,7 @@ a:hover .link-arrow { transform: translate(2px, -2px); }
 .values-note { font-size: clamp(28px, 3vw, 44px); line-height: 1.15; letter-spacing: -.025em; max-width: 900px; margin: 140px 0 0 auto; }
 .beyond-intro { max-width: 760px; margin: 0 0 84px; font-size: clamp(24px, 2.8vw, 40px); line-height: 1.16; letter-spacing: -.03em; }
 .background-heading { max-width: 980px; margin: 0 0 110px; }
-.background-heading h2 { font-size: clamp(52px, 6.5vw, 104px); line-height: .98; letter-spacing: -.055em; font-weight: 500; margin: 0 0 24px; }
+.background-heading h2 { font-size: clamp(43.2px, 4.41vw, 70.2px); line-height: 1.03; letter-spacing: -.045em; font-weight: 400; margin: 0 0 24px; }
 .background-heading p { max-width: 760px; color: var(--muted); margin: 0; }
 .milestone-list { border-bottom: 1px solid var(--border); }
 .milestone { border-top: 1px solid var(--border); }
@@ -311,7 +311,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .audience-copy p { font-size: clamp(28.8px, 8.55vw, 41.4px); }
   .video-module { width: calc(100% - 70px); }
   .section-title { margin-bottom: 55px; }
-  .section-title, .background-heading h2 { font-size: clamp(43px, 13vw, 66px); }
+  .section-title, .background-heading h2 { font-size: clamp(28.8px, 8.55vw, 41.4px); }
   .beyond-intro { margin-bottom: 56px; font-size: 28px; }
   .work-list { gap: 0; }
   .work-row.work-showcase-item { grid-template-columns: 1fr; gap: 36px; padding: 26px 0 58px; }

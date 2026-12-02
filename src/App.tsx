@@ -1252,19 +1252,20 @@ export default function App() {
         <section id="work" className="reveal">
           <h2 className="section-title beyond-title"><span className="beyond-title-word">Recent</span> projects</h2>
           <div className="work-list">
-            {workProjects.map((project) => (
+            {workProjects.map((project, index) => (
               <article className="work-showcase-row" key={project.slug}>
                 <button className="work-row work-showcase-item work-project-link" type="button" onClick={() => openProject(project)}>
                   <div className="work-project-title-column">
+                    <span className="ui-label">0{index + 1}</span>
                     <h3>{project.displayTitle}<span className="project-arrow" aria-hidden="true"><ArrowUpRight /></span></h3>
                   </div>
                   <div className="work-project-info-column">
+                    <p>{project.description}</p>
                     <div className="work-project-meta">
                       <span>{project.year}</span>
                       <span>{project.clientDisplay}</span>
                       {project.undisclosed && <span className="work-undisclosed">Undisclosed</span>}
                     </div>
-                    <p>{project.description}</p>
                   </div>
                 </button>
               </article>

@@ -17,11 +17,14 @@ const audiences = ['For everyone', 'Recruiters', 'Designers', 'Product managers'
 
 const audienceCopy: Record<string, string[]> = {
   'For everyone': [
-    "Senior Product Designer, part of the team behind World's Best Aviation App 2024.",
-    'Curious and direct, I turn messy problems into validated digital products—including AI-powered ones—and build the kind of team atmosphere where people do their best work.',
+    'Senior Product Designer.',
+    "Part of the team behind World's Best Aviation App 2024.",
+    'Curious and direct.',
+    'I turn messy problems into validated digital products—including AI-powered ones—and build the kind of team atmosphere where people do their best work.',
   ],
   Recruiters: [
-    "Senior Product Designer with 6+ years of experience, part of the team behind World's Best Aviation App 2024.",
+    'Senior Product Designer with 6+ years of experience.',
+    "Part of the team behind World's Best Aviation App 2024.",
     'I design AI products from scratch, co-define organizational AI standards, and lead discovery that moves real user and business metrics.',
     'Warsaw-based—open to hybrid, remote, or on-site.',
   ],

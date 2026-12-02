@@ -1178,15 +1178,17 @@ export default function App() {
       <main className={activeProject ? 'project-main' : ''}>
         {activeProject ? (
           <section className="project-detail reveal visible">
-            <div className="project-detail-heading">
-              <span className="ui-label">{activeProject.year} · {activeProject.clientDisplay}</span>
-              {activeProject.undisclosed && <span className="undisclosed-label">Undisclosed</span>}
-              <h1>{activeProject.title}</h1>
-              <div className="project-tags">{activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-            </div>
-            <figure className="project-hero-image">
-              <img src={activeProject.image} alt={activeProject.imageAlt} />
-            </figure>
+            <header className="project-hero">
+              <figure className="project-hero-image">
+                <img src={activeProject.image} alt={activeProject.imageAlt} />
+              </figure>
+              <div className="project-detail-heading">
+                <span className="ui-label">{activeProject.year} · {activeProject.clientDisplay}</span>
+                {activeProject.undisclosed && <span className="undisclosed-label">Undisclosed</span>}
+                <h1>{activeProject.title}</h1>
+                <div className="project-tags">{activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+              </div>
+            </header>
             {activeProject.slug === 'ai-painter-assistant' ? <AIPainterCaseStudy /> : (activeProject.slug === 'biek-biedronka' || activeProject.slug === 'retail-speed-logistics') ? <QCommerceCaseStudy /> : activeProject.slug === 'lufthansa-live-activities' ? <LufthansaLiveActivitiesCaseStudy /> : activeProject.slug === 'lufthansa-baggage-reporting' ? <LufthansaBaggageReportingCaseStudy /> : activeProject.slug === 'macronutrient-tracker' ? <MacronutrientTrackerCaseStudy /> : (
               <>
                 <div className="project-story">

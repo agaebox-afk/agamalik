@@ -877,32 +877,9 @@ function themeAt(value: number) {
   return { bg: mix(a.bg, b.bg, t), text: mix(a.text, b.text, t), muted: mix(a.muted, b.muted, t), accent: mix(a.accent, b.accent, t) }
 }
 
-function ThemeIcon({ value }: { value: number }) {
-  const stage = value < 100 / 3 ? 'sun' : value < 200 / 3 ? 'plain' : 'moon'
+const themeGradient = `linear-gradient(to right, ${stops.map((stop) => `${stop.bg} ${stop.p}%`).join(', ')})`
 
-  if (stage === 'moon') {
-    return (
-      <svg className="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-      </svg>
-    )
-  }
-
-  return (
-    <span className="sun-icon" aria-hidden="true">
-      {stage === 'sun' && (
-        <span className="sun-dots">
-          {Array.from({ length: 8 }, (_, index) => (
-            <i key={index} style={{ '--dot-index': index } as React.CSSProperties} />
-          ))}
-        </span>
-      )}
-    </span>
-  )
-}
-
-function ThemeControl({ value, onChange, gridMode, onToggleGrid }: { value: number; onChange: (n: number) => void; gridMode: boolean; onToggleGrid: () => void }) {
-  const sliderValue = Math.round((value / 100) * (themeDotCount - 1))
+function ThemeControl({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   const [showHint, setShowHint] = useState(true)
 
   useEffect(() => {
@@ -911,37 +888,27 @@ function ThemeControl({ value, onChange, gridMode, onToggleGrid }: { value: numb
   }, [])
 
   return (
-    <div
-      className="theme-control"
-      style={{
-        '--theme-position': `${36 + value * 2.88}px`,
-      } as React.CSSProperties}
-    >
-      <div className="theme-slider-control">
-        <button className="theme-trigger" aria-label="Pokaż ustawienia motywu">
-          <ThemeIcon value={value} />
-        </button>
-        <div className="theme-popover" aria-label="Skala kolorystyki">
-          <div className="theme-dots" aria-hidden="true">
-            {Array.from({ length: themeDotCount }, (_, index) => (
-              <span className={index === 0 || index === 6 || index === themeDotCount - 1 ? 'major' : ''} key={index} />
-            ))}
-          </div>
-          <span className="theme-sun" aria-hidden="true"><ThemeIcon value={value} /></span>
-          <input
-            aria-label="Color theme"
-            type="range"
-            min="0"
-            max={themeDotCount - 1}
-            step="1"
-            value={sliderValue}
-            onChange={(event) => onChange((Number(event.target.value) / (themeDotCount - 1)) * 100)}
-          />
+    <div className="theme-control">
+      <div
+        className="theme-color-slider"
+        style={{
+          '--theme-ratio': value / 100,
+          '--theme-gradient': themeGradient,
+        } as React.CSSProperties}
+      >
+        <div className="theme-color-track" aria-hidden="true">
+          <span className="theme-color-thumb" />
         </div>
+        <input
+          aria-label="Color theme"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={Math.round(value)}
+          onChange={(event) => onChange(Number(event.target.value))}
+        />
       </div>
-      <button className={`grid-trigger ${gridMode ? 'active' : ''}`} type="button" aria-label="Przełącz linie podziału" aria-pressed={gridMode} onClick={onToggleGrid}>
-        <span className="grid-icon" aria-hidden="true" />
-      </button>
       {showHint && <span className="control-hint">change the look</span>}
     </div>
   )
@@ -1044,7 +1011,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [expandedMilestone, setExpandedMilestone] = useState<number | null>(null)
   const [theme, setTheme] = useState(0)
-  const [gridMode, setGridMode] = useState(false)
   const [loaderKey, setLoaderKey] = useState(0)
   const [activeProject, setActiveProject] = useState<WorkProject | null>(() => (
     workProjects.find((project) => window.location.pathname.endsWith(`/work/${project.slug}`) || (project.slug === 'biek-biedronka' && window.location.pathname.endsWith('/work/retail-speed-logistics'))) ?? null
@@ -1148,7 +1114,7 @@ export default function App() {
     : null
 
   return (
-    <div className={`site ${gridMode ? 'grid-mode' : ''}`} style={{ '--bg': palette.bg, '--text': palette.text, '--muted': palette.muted, '--accent': palette.accent } as React.CSSProperties}>
+    <div className="site" style={{ '--bg': palette.bg, '--text': palette.text, '--muted': palette.muted, '--accent': palette.accent } as React.CSSProperties}>
       {isLoading && (
         <div key={loaderKey} className="page-loader" role="status" aria-label="Loading portfolio" style={{ backgroundColor: palette.bg }} />
       )}
@@ -1162,20 +1128,20 @@ export default function App() {
       </header>
 
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
-        <button className="wordmark desktop-wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
-          <span className="wordmark-mark">A</span>
-          <span className="wordmark-dot" aria-hidden="true" />
-          <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
-        </button>
         <nav aria-label="Main navigation">
           {activeProject
             ? <button className="back-to-main" onClick={() => goTo('intro')}><span aria-hidden="true">←</span> Back to main page</button>
             : sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
         </nav>
-        <ThemeControl value={theme} onChange={setTheme} gridMode={gridMode} onToggleGrid={() => setGridMode(!gridMode)} />
+        <ThemeControl value={theme} onChange={setTheme} />
       </aside>
 
       <main className={activeProject ? 'project-main' : ''}>
+        <button className="wordmark desktop-wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
+          <span className="wordmark-mark">A</span>
+          <span className="wordmark-dot" aria-hidden="true" />
+          <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
+        </button>
         {activeProject ? (
           <section className="project-detail reveal visible">
             <div className="project-detail-heading">

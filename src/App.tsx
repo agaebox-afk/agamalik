@@ -17,19 +17,19 @@ const audiences = ['For everyone', 'Recruiters', 'Designers', 'Product managers'
 
 const audienceCopy: Record<string, string[]> = {
   'For everyone': [
-    'Product designer with six years of experience and part of the team behind Best Airline App 2024. Curious and direct, I like turning broken things into good ones and building the kind of team atmosphere where people do their best work.',
+    "Senior Product Designer, part of the team behind World's Best Aviation App 2024. Curious and direct, I turn messy problems into validated digital products—including AI-powered ones—and build the kind of team atmosphere where people do their best work.",
   ],
   Recruiters: [
-    'I’m a product designer with six years of experience, part of the team behind Best Airline App 2024. I use AI thoughtfully and like setting the standards for how a team works with it. I’m looking for a product that needs improving, where I can shape decisions and move metrics. Warsaw-based, open to hybrid, remote or on-site.',
+    "Senior Product Designer with 6+ years of experience, part of the team behind World's Best Aviation App 2024. I design AI products from scratch, co-define organizational AI standards, and lead discovery that moves real user and business metrics. Warsaw-based—open to hybrid, remote, or on-site.",
   ],
   Designers: [
-    'I believe the best teams are built on complementary strengths, not uniformity. I focus on creating a space where every voice is heard, ensuring we look at problems from all angles before committing to a direction.',
+    'I believe the best design teams run on complementary strengths, not uniformity. I create space for every voice, run structured workshops that turn messy ideas into shared decisions, and care deeply about craft—from scalable design systems to mentoring others and raising the bar together.',
   ],
   'Product managers': [
-    'I like connecting the dots with product managers: you get sharper user insight, I get the business context, and together we make better decisions. I’m happy to step in where the team needs me, and I care more about outcomes than output.',
+    'I like connecting the dots with PMs: you get sharper user evidence, I get the business context, and together we kill assumptions before anyone opens Figma. I define success metrics up front, step in wherever the team needs me, and always care more about outcomes than output.',
   ],
   Engineers: [
-    'I’m technical, pragmatic and endlessly curious about how things work. I’ll ask “what’s actually possible?” before assuming something can’t be done, and I’d rather solve problems with you early than hand over a finished deck.',
+    'I’m pragmatic, systems-minded, and endlessly curious about how things work under the hood. I’ll ask “what’s feasible?”—and whether a simple IF/ELSE beats an LLM—early in discovery, rather than handing over a finished deck and hoping for the best.',
   ],
   Video: [],
 }
@@ -255,7 +255,7 @@ function AIPainterCaseStudy() {
         <div><span className="ui-label">Timeline</span><p>Q4 2025 – Q1 2026</p></div>
         <div><span className="ui-label">Scope</span><p>End-to-end AI assistant discovery, OST synthesis, and in-store PoC validation</p></div>
         <div><span className="ui-label">Role</span><p>Product Strategy, UX Research, Discovery, Research Synthesis, Opportunity Solution Tree (OST) Management, UX/UI Alignment, &amp; PoC Validation</p></div>
-        <div><span className="ui-label">Team</span><p>Myself (Lead Product Designer), 2 client project managers, and 2 AI developers</p></div>
+        <div><span className="ui-label">Team</span><p>Myself (Senior Product Designer), 2 client project managers, and 2 AI developers</p></div>
         <div><span className="ui-label">Outcome</span><p>Validated an AI assistant PoC tested by 42 contractors across active trade stores, confirming massive demand for automated quoting (82%) and 24/7 product selection (84%).</p></div>
       </div>
 
@@ -491,7 +491,7 @@ function LufthansaLiveActivitiesCaseStudy() {
         <div><span className="ui-label">Client</span><p>Lufthansa</p></div>
         <div><span className="ui-label">Timeline</span><p>2024</p></div>
         <div><span className="ui-label">Scope</span><p>Cross-platform flight updates for iOS Live Activities, Android Widgets, and Apple Watch</p></div>
-        <div><span className="ui-label">Role</span><p>Lead Product Designer &amp; UX Researcher</p></div>
+        <div><span className="ui-label">Role</span><p>Senior Product Designer &amp; UX Researcher</p></div>
         <div><span className="ui-label">Team</span><p>iOS and Android developers, Product Owner, Product Manager, and UX researcher</p></div>
         <div><span className="ui-label">Outcome</span><p>Established a cross-platform UX foundation and pre-launch tracking framework (part of the experience awarded World’s Best Airline App 2024).</p></div>
       </div>
@@ -505,7 +505,7 @@ function LufthansaLiveActivitiesCaseStudy() {
 
       <CaseStudyAccordion id="lufthansa-role" open={openSection === 'lufthansa-role'} onToggle={toggleSection} label="02 / My role" title="How did I approach team collaboration and define my scope?">
         <div className="ai-case-copy">
-          <p>As the Lead Product Designer &amp; UX Researcher, I managed the product process in close collaboration with iOS developers, Android developers, a Product Owner (PO), a Product Manager (PM), and a UX researcher.</p>
+          <p>As the Senior Product Designer &amp; UX Researcher, I managed the product process in close collaboration with iOS developers, Android developers, a Product Owner (PO), a Product Manager (PM), and a UX researcher.</p>
           <p>My responsibilities included aligning cross-functional teams through structured workshops, orchestrating quantitative and qualitative research, using AI to synthesize user feedback, navigating strict operating-system limitations, and bridging platform differences to deliver a unified cross-platform UX.</p>
         </div>
       </CaseStudyAccordion>
@@ -581,7 +581,7 @@ function LufthansaBaggageReportingCaseStudy() {
         <div><span className="ui-label">Client</span><p>Lufthansa</p></div>
         <div><span className="ui-label">Timeline</span><p>2024</p></div>
         <div><span className="ui-label">Scope</span><p>UX research, information architecture, prototyping, and UI design for delayed baggage reporting</p></div>
-        <div><span className="ui-label">Role</span><p>Lead Product Designer</p></div>
+        <div><span className="ui-label">Role</span><p>Senior Product Designer</p></div>
         <div><span className="ui-label">Team</span><p>iOS and Android developers, Product Owner, Product Manager, and UX researcher</p></div>
         <div><span className="ui-label">Outcome</span><p>Established a self-service reporting flow informed by passenger research and usability validation. The project focused on experience quality rather than post-launch metrics.</p></div>
       </div>
@@ -596,7 +596,7 @@ function LufthansaBaggageReportingCaseStudy() {
 
       <CaseStudyAccordion id="baggage-role" open={openSection === 'baggage-role'} onToggle={toggleSection} label="02 / My role" title="What was my role, and how did I collaborate with the team?">
         <div className="ai-case-copy">
-          <p>As Lead Product Designer, I was responsible for UX research, information architecture, prototyping, and UI design.</p>
+          <p>As Senior Product Designer, I was responsible for UX research, information architecture, prototyping, and UI design.</p>
           <p>I worked closely with iOS developers, Android developers, a Product Owner (PO), a Product Manager (PM), and a UX researcher to align on technical feasibility and contextual interface states, including the differences between mid-flight and post-landing situations.</p>
         </div>
       </CaseStudyAccordion>

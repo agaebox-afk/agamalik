@@ -14,7 +14,6 @@ const sectionLabels: Record<string, string> = {
   background: 'Lifetime milestones',
 }
 const audiences = ['For everyone', 'Recruiters', 'Designers', 'Product managers', 'Engineers']
-const themeDotCount = 12
 
 const audienceCopy: Record<string, string[]> = {
   'For everyone': [
@@ -848,68 +847,95 @@ const quotes: [string, string, string, string?][] = [
   ],
 ]
 
-const stops = [
-  { p: 0, bg: '#FFFFFF', text: '#1A1A1A', muted: '#716D66', accent: '#E6552F' },
-  { p: 20, bg: '#F6D9C8', text: '#221815', muted: '#79635A', accent: '#C64A32' },
-  { p: 40, bg: '#F2B8B0', text: '#271719', muted: '#765B5D', accent: '#9E3044' },
-  { p: 60, bg: '#C9B8F0', text: '#201A31', muted: '#6D6482', accent: '#5945BE' },
-  { p: (7 / (themeDotCount - 1)) * 100, bg: '#B7A9E0', text: '#000000', muted: '#000000', accent: '#5945BE' },
-  { p: (8 / (themeDotCount - 1)) * 100, bg: '#4B55A8', text: '#F7F2E9', muted: '#DDE1FF', accent: '#FFD36E' },
-  { p: 80, bg: '#3B4DD8', text: '#F7F2E9', muted: '#B7BEF3', accent: '#FFD36E' },
-  { p: 100, bg: '#0E0E10', text: '#F4EFE6', muted: '#95928C', accent: '#C9B8F0' },
+type ThemeId = 'reading-at-night' | 'just-white' | 'freaky' | 'so-pro'
+
+interface ThemeOption {
+  id: ThemeId
+  name: string
+  bg: string
+  text: string
+  textSecondary: string
+  border: string
+  surface: string
+  accent: string
+  isLight: boolean
+}
+
+const themeOptions: ThemeOption[] = [
+  {
+    id: 'reading-at-night',
+    name: 'Reading at night',
+    bg: '#141312',
+    text: '#EAE4D9',
+    textSecondary: '#8F897E',
+    border: '#262421',
+    surface: '#1E1C1A',
+    accent: '#D97757',
+    isLight: false,
+  },
+  {
+    id: 'just-white',
+    name: 'Just white',
+    bg: '#FFFFFF',
+    text: '#141414',
+    textSecondary: '#71717A',
+    border: '#E8E8EC',
+    surface: '#F5F5F7',
+    accent: '#E6552F',
+    isLight: true,
+  },
+  {
+    id: 'freaky',
+    name: 'Freaky',
+    bg: '#D4F74A',
+    text: '#260D1A',
+    textSecondary: '#5C2843',
+    border: '#B8DA35',
+    surface: '#C5E83F',
+    accent: '#5C2843',
+    isLight: true,
+  },
+  {
+    id: 'so-pro',
+    name: 'So pro',
+    bg: '#141E33',
+    text: '#EDF2FA',
+    textSecondary: '#8A9EC2',
+    border: '#243354',
+    surface: '#1C2945',
+    accent: '#7BA7FF',
+    isLight: false,
+  },
 ]
 
-function hexToRgb(hex: string) {
-  const n = parseInt(hex.slice(1), 16)
-  return [n >> 16, (n >> 8) & 255, n & 255]
-}
-
-function mix(a: string, b: string, t: number) {
-  const x = hexToRgb(a), y = hexToRgb(b)
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`
-}
-
-function themeAt(value: number) {
-  const upper = stops.findIndex((stop) => stop.p >= value)
-  if (upper <= 0) return stops[0]
-  const a = stops[upper - 1], b = stops[upper]
-  const t = (value - a.p) / (b.p - a.p)
-  return { bg: mix(a.bg, b.bg, t), text: mix(a.text, b.text, t), muted: mix(a.muted, b.muted, t), accent: mix(a.accent, b.accent, t) }
-}
-
-const themeGradient = `linear-gradient(to right, ${stops.map((stop) => `${stop.bg} ${stop.p}%`).join(', ')})`
-
-function ThemeControl({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const [showHint, setShowHint] = useState(true)
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setShowHint(false), 5000)
-    return () => window.clearTimeout(timeout)
-  }, [])
-
+function ThemeControl({ value, onChange }: { value: ThemeId; onChange: (id: ThemeId) => void }) {
   return (
     <div className="theme-control">
-      <div
-        className="theme-color-slider"
-        style={{
-          '--theme-ratio': value / 100,
-          '--theme-gradient': themeGradient,
-        } as React.CSSProperties}
-      >
-        <div className="theme-color-track" aria-hidden="true">
-          <span className="theme-color-thumb" />
-        </div>
-        <input
-          aria-label="Color theme"
-          type="range"
-          min="0"
-          max="100"
-          step="1"
-          value={Math.round(value)}
-          onChange={(event) => onChange(Number(event.target.value))}
-        />
+      <span className="theme-heading">Theme</span>
+      <div className="theme-options" role="radiogroup" aria-label="Theme">
+        {themeOptions.map((option) => {
+          const isSelected = option.id === value
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              className={`theme-option ${isSelected ? 'active' : ''}`}
+              onClick={() => onChange(option.id)}
+            >
+              <span
+                className="theme-swatch"
+                aria-hidden="true"
+                style={{
+                  background: `linear-gradient(135deg, ${option.bg} 50%, ${option.text} 50%)`,
+                }}
+              />
+              <span className="theme-option-label">{option.name}</span>
+            </button>
+          )
+        })}
       </div>
-      {showHint && <span className="control-hint">change the look</span>}
     </div>
   )
 }
@@ -1066,14 +1092,11 @@ function MagneticDivider({ sidebarRef }: { sidebarRef: React.RefObject<HTMLEleme
       curY += (targetY - curY) * 0.24
 
       path.setAttribute('d', buildMagneticPath(viewHeight, centerX, curAmp, curY))
-      const intensity = Math.min(0.56, (Math.abs(curAmp) / 22) * 0.56)
-      path.style.opacity = (0.24 + intensity).toFixed(3)
 
       if (Math.abs(targetAmp - curAmp) < 0.04 && Math.abs(velocity) < 0.02 && targetAmp === 0) {
         curAmp = 0
         velocity = 0
         path.setAttribute('d', `M ${centerX} 0 L ${centerX} ${viewHeight}`)
-        path.style.opacity = '0.24'
         frame = null
         return
       }
@@ -1135,7 +1158,7 @@ function MagneticDivider({ sidebarRef }: { sidebarRef: React.RefObject<HTMLEleme
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path ref={pathRef} d={`M 60 0 L 60 ${height}`} fill="none" stroke="currentColor" strokeWidth="1" style={{ opacity: 0.24 }} />
+      <path ref={pathRef} d={`M 60 0 L 60 ${height}`} fill="none" stroke="currentColor" strokeWidth="1" />
     </svg>
   )
 }
@@ -1146,7 +1169,7 @@ export default function App() {
   const [active, setActive] = useState('intro')
   const [menuOpen, setMenuOpen] = useState(false)
   const [expandedMilestone, setExpandedMilestone] = useState<number | null>(null)
-  const [theme, setTheme] = useState(0)
+  const [themeId, setThemeId] = useState<ThemeId>('just-white')
   const [loaderKey, setLoaderKey] = useState(0)
   const [activeProject, setActiveProject] = useState<WorkProject | null>(() => (
     workProjects.find((project) => window.location.pathname.endsWith(`/work/${project.slug}`) || (project.slug === 'biek-biedronka' && window.location.pathname.endsWith('/work/retail-speed-logistics'))) ?? null
@@ -1155,7 +1178,7 @@ export default function App() {
   const audienceButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const sidebarRef = useRef<HTMLElement>(null)
   const [indicatorPosition, setIndicatorPosition] = useState<{ left: number; top: number } | null>(null)
-  const palette = useMemo(() => themeAt(theme), [theme])
+  const palette = useMemo(() => themeOptions.find((option) => option.id === themeId) ?? themeOptions[1], [themeId])
 
   useLayoutEffect(() => {
     if (activeProject) window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1251,7 +1274,18 @@ export default function App() {
     : null
 
   return (
-    <div className="site" style={{ '--bg': palette.bg, '--text': palette.text, '--muted': palette.muted, '--accent': palette.accent } as React.CSSProperties}>
+    <div
+      className="site"
+      style={{
+        '--bg': palette.bg,
+        '--text': palette.text,
+        '--text-secondary': palette.textSecondary,
+        '--muted': palette.textSecondary,
+        '--border': palette.border,
+        '--surface': palette.surface,
+        '--accent': palette.accent,
+      } as React.CSSProperties}
+    >
       {isLoading && (
         <div key={loaderKey} className="page-loader" role="status" aria-label="Loading portfolio" style={{ backgroundColor: palette.bg }} />
       )}
@@ -1275,7 +1309,7 @@ export default function App() {
             ? <button className="back-to-main" onClick={() => goTo('intro')}><span aria-hidden="true">←</span> Back to main page</button>
             : sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
         </nav>
-        <ThemeControl value={theme} onChange={setTheme} />
+        <ThemeControl value={themeId} onChange={setThemeId} />
       </aside>
       <MagneticDivider sidebarRef={sidebarRef} />
 
@@ -1354,20 +1388,20 @@ export default function App() {
           <h2 className="section-title beyond-title"><span className="beyond-title-word">Recent</span> projects</h2>
           <div className="work-list">
             {workProjects.map((project) => (
-              <article className="work-row work-showcase-item" key={project.slug}>
-                <div className="work-project-title-column">
-                  <button className="work-project-link" type="button" onClick={() => openProject(project)}>
+              <article className="work-showcase-row" key={project.slug}>
+                <button className="work-row work-showcase-item work-project-link" type="button" onClick={() => openProject(project)}>
+                  <div className="work-project-title-column">
                     <h3>{project.displayTitle}<span className="project-arrow" aria-hidden="true"><ArrowUpRight /></span></h3>
-                  </button>
-                </div>
-                <div className="work-project-info-column">
-                  <div className="work-project-meta">
-                    <span>{project.year}</span>
-                    <span>{project.clientDisplay}</span>
-                    {project.undisclosed && <span className="work-undisclosed">Undisclosed</span>}
                   </div>
-                  <p>{project.description}</p>
-                </div>
+                  <div className="work-project-info-column">
+                    <div className="work-project-meta">
+                      <span>{project.year}</span>
+                      <span>{project.clientDisplay}</span>
+                      {project.undisclosed && <span className="work-undisclosed">Undisclosed</span>}
+                    </div>
+                    <p>{project.description}</p>
+                  </div>
+                </button>
               </article>
             ))}
           </div>
@@ -1467,7 +1501,7 @@ export default function App() {
             </div>
             <figure>
               <img
-                className={theme < (7 / (themeDotCount - 1)) * 100 ? 'theme-tinted' : ''}
+                className={palette.isLight ? 'theme-tinted' : ''}
                 src={assetUrl('/aga-malik-contact-portrait.png')}
                 alt="Aga Malik"
               />

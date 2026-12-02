@@ -100,7 +100,7 @@ section { min-height: 70vh; padding: 80px 0 180px; scroll-margin-top: 20px; }
 .link-arrow { display: inline-block; margin-left: 0.22em; vertical-align: 0.04em; transition: transform .2s ease; }
 .link-arrow svg { display: inline-block; width: 0.72em; height: 0.72em; vertical-align: middle; }
 a:hover .link-arrow { transform: translate(2px, -2px); }
-.work-project-meta { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 24px 0 0; font-size: 13px; letter-spacing: .02em; line-height: 1.4; color: var(--muted); }
+.work-project-meta { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0; color: var(--muted); }
 .work-project-meta > span + span::before { content: '·'; margin-right: 8px; }
 .work-project-meta .work-undisclosed { color: var(--muted); font-size: inherit; }
 .work-row.work-showcase-item .work-project-info-column > p { max-width: none; margin: 0; color: var(--text); font-size: 15px; font-weight: 400; line-height: 1.55; letter-spacing: 0; }
@@ -314,7 +314,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .work-row.work-showcase-item { grid-template-columns: 1fr; gap: 36px; padding: 26px 0 58px; }
   .work-project-title-column { gap: 16px; }
   .work-project-link h3 { font-size: clamp(28px, 9vw, 42px); }
-  .work-project-meta { margin-top: 20px; font-size: 13px; }
   .project-detail-heading { margin-bottom: 28px; }
   .project-detail-heading h1 { font-size: clamp(32px, 9.5vw, 46px); }
   .project-hero-image { aspect-ratio: 1.25; }

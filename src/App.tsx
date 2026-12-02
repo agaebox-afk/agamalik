@@ -1128,6 +1128,11 @@ export default function App() {
       </header>
 
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+        <button className="wordmark desktop-wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
+          <span className="wordmark-mark">A</span>
+          <span className="wordmark-dot" aria-hidden="true" />
+          <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
+        </button>
         <nav aria-label="Main navigation">
           {activeProject
             ? <button className="back-to-main" onClick={() => goTo('intro')}><span aria-hidden="true">←</span> Back to main page</button>
@@ -1137,11 +1142,6 @@ export default function App() {
       </aside>
 
       <main className={activeProject ? 'project-main' : ''}>
-        <button className="wordmark desktop-wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
-          <span className="wordmark-mark">A</span>
-          <span className="wordmark-dot" aria-hidden="true" />
-          <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
-        </button>
         {activeProject ? (
           <section className="project-detail reveal visible">
             <div className="project-detail-heading">

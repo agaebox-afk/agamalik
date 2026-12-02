@@ -17,19 +17,25 @@ const audiences = ['For everyone', 'Recruiters', 'Designers', 'Product managers'
 
 const audienceCopy: Record<string, string[]> = {
   'For everyone': [
-    "Senior Product Designer, part of the team behind World's Best Aviation App 2024. Curious and direct, I turn messy problems into validated digital products—including AI-powered ones—and build the kind of team atmosphere where people do their best work.",
+    "Senior Product Designer, part of the team behind World's Best Aviation App 2024.",
+    'Curious and direct, I turn messy problems into validated digital products—including AI-powered ones—and build the kind of team atmosphere where people do their best work.',
   ],
   Recruiters: [
-    "Senior Product Designer with 6+ years of experience, part of the team behind World's Best Aviation App 2024. I design AI products from scratch, co-define organizational AI standards, and lead discovery that moves real user and business metrics. Warsaw-based—open to hybrid, remote, or on-site.",
+    "Senior Product Designer with 6+ years of experience, part of the team behind World's Best Aviation App 2024.",
+    'I design AI products from scratch, co-define organizational AI standards, and lead discovery that moves real user and business metrics.',
+    'Warsaw-based—open to hybrid, remote, or on-site.',
   ],
   Designers: [
-    'I believe the best design teams run on complementary strengths, not uniformity. I create space for every voice, run structured workshops that turn messy ideas into shared decisions, and care deeply about craft—from scalable design systems to mentoring others and raising the bar together.',
+    'I believe the best design teams run on complementary strengths, not uniformity.',
+    'I create space for every voice, run structured workshops that turn messy ideas into shared decisions, and care deeply about craft—from scalable design systems to mentoring others and raising the bar together.',
   ],
   'Product managers': [
-    'I like connecting the dots with PMs: you get sharper user evidence, I get the business context, and together we kill assumptions before anyone opens Figma. I define success metrics up front, step in wherever the team needs me, and always care more about outcomes than output.',
+    'I like connecting the dots with PMs: you get sharper user evidence, I get the business context, and together we kill assumptions before anyone opens Figma.',
+    'I define success metrics up front, step in wherever the team needs me, and always care more about outcomes than output.',
   ],
   Engineers: [
-    'I’m pragmatic, systems-minded, and endlessly curious about how things work under the hood. I’ll ask “what’s feasible?”—and whether a simple IF/ELSE beats an LLM—early in discovery, rather than handing over a finished deck and hoping for the best.',
+    'I’m pragmatic, systems-minded, and endlessly curious about how things work under the hood.',
+    'I’ll ask “what’s feasible?”—and whether a simple IF/ELSE beats an LLM—early in discovery, rather than handing over a finished deck and hoping for the best.',
   ],
   Video: [],
 }

@@ -75,7 +75,7 @@ section { min-height: 70vh; padding: 80px 0 180px; scroll-margin-top: 20px; }
 }
 .video-option-icon { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid currentColor; }
 .audience-copy { animation: copyIn .35s ease both; max-width: 1040px; }
-.audience-copy p { margin: 0 0 .28em; font-size: clamp(43.2px, 4.41vw, 70.2px); line-height: 1.03; letter-spacing: -.045em; font-weight: 400; }
+.audience-copy p { margin: 0; font-size: clamp(43.2px, 4.41vw, 70.2px); line-height: 1.03; letter-spacing: -.045em; font-weight: 400; }
 .video-module { position: relative; width: 33.333%; margin-top: 64px; }
 .video-module video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #111; filter: grayscale(1) contrast(1.08); }
 .video-controls { position: absolute; left: calc(100% + 18px); top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }

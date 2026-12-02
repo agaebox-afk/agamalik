@@ -925,13 +925,10 @@ function ThemeControl({ value, onChange }: { value: ThemeId; onChange: (id: Them
               onClick={() => onChange(option.id)}
             >
               <span className="theme-option-label">{option.name}</span>
-              <span
-                className="theme-swatch"
-                aria-hidden="true"
-                style={{
-                  background: `linear-gradient(180deg, ${option.bg} 15%, ${option.text} 85%)`,
-                }}
-              />
+              <span className="theme-swatches" aria-hidden="true">
+                <span className="theme-dot" style={{ backgroundColor: option.bg }} />
+                <span className="theme-dot" style={{ backgroundColor: option.text }} />
+              </span>
             </button>
           )
         })}

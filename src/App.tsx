@@ -1252,6 +1252,9 @@ export default function App() {
             {workProjects.map((project) => (
               <article className="work-showcase-row" key={project.slug}>
                 <button className="work-row work-showcase-item work-project-link" type="button" onClick={() => openProject(project)}>
+                  <figure className="work-project-thumb" aria-hidden="true">
+                    <img src={project.image} alt="" loading="lazy" />
+                  </figure>
                   <div className="work-project-title-column">
                     <div className="work-project-meta ui-label">
                       <span>{project.year}</span>

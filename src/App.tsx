@@ -1,11 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-
-const assetUrl = (path: string) => {
-  if (path.startsWith('http://') || path.startsWith('https://')) return path
-  const base = import.meta.env.BASE_URL || '/'
-  const cleanPath = path.startsWith('/') ? path.slice(1) : path
-  return `${base}${cleanPath}`
-}
+import { ArrowUpRight, CaseStudyView, assetUrl, getCaseStudySpec } from './caseStudies'
+import { buildSearchIndex, type SearchMatch } from './search'
+import SidebarSearch from './SidebarSearch'
 
 const sections = ['intro', 'work', 'about', 'background', 'references', 'contact']
 const sectionLabels: Record<string, string> = {
@@ -159,569 +155,6 @@ function ProjectIcon({ name }: { name: string }) {
   )
 }
 
-function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.05"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="2" y1="14" x2="14" y2="2" />
-      <polyline points="7.5 2 14 2 14 8.5" />
-    </svg>
-  )
-}
-
-function CaseStudyAccordion({ id, label, title, children, className = '', open, onToggle }: { id: string; label: string; title: string; children: React.ReactNode; className?: string; open: boolean; onToggle: (id: string) => void }) {
-  const panelRef = useRef<HTMLDivElement>(null)
-  const innerRef = useRef<HTMLDivElement>(null)
-  const animationFrame = useRef<number | null>(null)
-
-  useLayoutEffect(() => {
-    const panel = panelRef.current
-    const inner = innerRef.current
-    if (!panel || !inner) return
-
-    if (animationFrame.current !== null) {
-      cancelAnimationFrame(animationFrame.current)
-    }
-
-    const startHeight = panel.getBoundingClientRect().height
-    panel.style.overflow = 'hidden'
-    panel.style.height = `${startHeight}px`
-    panel.style.transition = 'none'
-    panel.offsetHeight
-    panel.style.transition = ''
-    animationFrame.current = requestAnimationFrame(() => {
-      panel.style.height = open ? `${inner.scrollHeight}px` : '0px'
-      animationFrame.current = null
-    })
-
-    return () => {
-      if (animationFrame.current !== null) {
-        cancelAnimationFrame(animationFrame.current)
-        animationFrame.current = null
-      }
-    }
-  }, [open])
-
-  const handlePanelTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
-    if (event.propertyName !== 'height') return
-    const panel = event.currentTarget
-    if (open) {
-      panel.style.height = 'auto'
-      panel.style.overflow = 'visible'
-    }
-  }
-
-  return (
-    <div className={`ai-accordion ${className}`}>
-      <button className="ai-accordion-trigger" type="button" aria-expanded={open} aria-controls={`panel-${id}`} onClick={() => onToggle(id)}>
-        <span className="ui-label">{label}</span>
-        <span className="ai-accordion-title" role="heading" aria-level={2}>{title}</span>
-        <span className="ai-accordion-indicator" aria-hidden="true" />
-      </button>
-      <div id={`panel-${id}`} ref={panelRef} className="ai-accordion-panel" role="region" aria-label={title} aria-hidden={!open} inert={!open} onTransitionEnd={handlePanelTransitionEnd}>
-        <div ref={innerRef} className="ai-accordion-panel-inner">
-          <div className="ai-accordion-content">{children}</div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function AIPainterCaseStudy() {
-  const [openSection, setOpenSection] = useState<string | null>(null)
-  const toggleSection = (id: string) => setOpenSection((current) => current === id ? null : id)
-
-  const approachSteps: [string, React.ReactNode][] = [
-    ['Strategic Alignment Workshop', 'Defined the project anchor and Desired Outcome with stakeholders.'],
-    ['Qualitative Discovery (9 IDIs)', <>Conducted <strong>60–90 minute in-depth interviews</strong> with active contractors to map the complete job lifecycle and uncover operational pain points.</>],
-    ['Quantitative Survey Validation (186 Surveys)', <>Deployed a survey completed by <strong>186 active contractors</strong> visiting company trade centers to quantify time loss and feature demand. The survey averaged <strong>27 minutes</strong> to complete.</>],
-    ['Opportunity Solution Tree (OST) Synthesis', 'Mapped user opportunities directly to strategic business impact.'],
-    ['Micro-PoCs & Scope Definition', 'Prioritized features and tested RAG data extraction models and calculation engines prior to full UI assembly.'],
-    ['Controlled In-Store PoC Validation (42 Testers)', <>Deployed the functional PoC to store-owned iPads for scenario testing with <strong>42 professional contractors</strong> across trade store locations.</>],
-  ]
-
-  return (
-    <div className="ai-case-study">
-      <div className="ai-case-facts">
-        <div><span className="ui-label">Client</span><p>A global paint manufacturer (Undisclosed)</p></div>
-        <div><span className="ui-label">Timeline</span><p>Q4 2025 – Q1 2026</p></div>
-        <div><span className="ui-label">Scope</span><p>End-to-end AI assistant discovery, OST synthesis, and in-store PoC validation</p></div>
-        <div><span className="ui-label">Role</span><p>Product Strategy, UX Research, Discovery, Research Synthesis, Opportunity Solution Tree (OST) Management, UX/UI Alignment, &amp; PoC Validation</p></div>
-        <div><span className="ui-label">Team</span><p>Myself (Senior Product Designer), 2 client project managers, and 2 AI developers</p></div>
-        <div><span className="ui-label">Outcome</span><p>Validated an AI assistant PoC tested by 42 contractors across active trade stores, confirming massive demand for automated quoting (82%) and 24/7 product selection (84%).</p></div>
-      </div>
-
-      <CaseStudyAccordion id="project-overview" open={openSection === 'project-overview'} onToggle={toggleSection} label="01 / Project overview" title="What was this project about, and who was it for?">
-        <div className="ai-case-copy">
-          <p className="ai-case-lead">Professional painters were trapped in manual, error-prone workflows consuming <strong>up to 20% of their billable time</strong>; I led the discovery, UX research, requirements translation, and PoC validation for an AI co-pilot that automates quoting and delivers instant technical documentation.</p>
-          <p>This project explored how artificial intelligence could transform passive B2B loyalty programs into daily operational partnerships for a global building materials manufacturer. Rather than rushing into full-scale software production, we designed, implemented, and validated a proof of concept (PoC) for an AI assistant tailored to professional painting contractors.</p>
-          <p>The primary target users were independent contractors and small-to-medium painting crews operating in highly mobile, time-sensitive environments. The solution automated price estimation, simplified product selection, and provided rapid, documentation-backed technical advice to turn administrative friction into project efficiency.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="problem" open={openSection === 'problem'} onToggle={toggleSection} label="02 / Problem" title="What problem needed solving, and why did it matter to the business and users?">
-        <div className="ai-case-copy">
-          <p>Traditional B2B loyalty programs often struggle with passive engagement, serving primarily as transactional cashback engines rather than tools that add daily value. Our core hypothesis was that contractor loyalty increases when a manufacturer provides tools that reduce administrative friction, save time, and improve decision accuracy during job preparation.</p>
-          <p>Qualitative discovery revealed that the bidding process was entirely manual, taking <strong>3 to 6 hours per estimate</strong>:</p>
-          <ul>
-            <li><strong>61% of contractors spend 15 to over 30 minutes</strong> gathering data sheets per estimate, lacking a single central repository.</li>
-            <li><strong>67% frequently rely on sales representatives</strong> to select products or substitutes, and <strong>62% reported that advisor unavailability significantly delays their estimates.</strong></li>
-          </ul>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="role" open={openSection === 'role'} onToggle={toggleSection} label="03 / My role" title="What was my role, and what did I own?">
-        <div className="ai-case-copy">
-          <p>Working within a cross-functional team consisting of <strong>myself, 2 client project managers, and 2 AI developers</strong>, I owned the end-to-end product design and research execution.</p>
-          <p>My direct responsibilities included <strong>offer preparation, roadmap definition, workshop facilitation, research design and execution (IDIs and surveys), result analysis, improvement recommendations, UX/UI alignment with developers, metric alignment with the client, final reporting, translating client needs into functional requirements, and creating and maintaining the Opportunity Solution Tree (OST)</strong>. The AI developers focused on building and testing the assistant.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="constraints" open={openSection === 'constraints'} onToggle={toggleSection} label="04 / Constraints" title="What constraints and challenges shaped the work?">
-        <div className="ai-case-copy">
-          <p>The primary challenge was mitigating technical and behavioral risk before committing to heavy engineering investments. Contractors operate under tight time constraints and have low tolerance for digital tools that introduce friction, hallucinate product specifications, or fail in retail environments.</p>
-          <p>We had to design an experience simple enough for use on-site in active trade stores, while ensuring that the underlying AI reasoning engine relied strictly on verified manufacturer data.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="approach" open={openSection === 'approach'} onToggle={toggleSection} label="05 / Approach" title="How did I approach the problem?">
-        <div className="ai-case-copy">
-          <p>I structured the discovery and validation process into sequential, evidence-driven stages:</p>
-          <ol className="ai-case-list">
-            {approachSteps.map(([stage, description]) => <li key={stage}><strong>{stage}:</strong> {description}</li>)}
-          </ol>
-        </div>
-        <div className="ai-discovery-gallery">
-          <figure>
-            <img src={assetUrl('/ai-painter-contractor-interview-research.avif')} alt="Contractor interview research plan, participant schedule, and synthesis" loading="lazy" />
-            <figcaption>Contractor interviews: research plan and synthesis</figcaption>
-          </figure>
-          <figure>
-            <img src={assetUrl('/ai-painter-micro-poc-workshop-agenda.avif')} alt="Micro-PoC workshop agenda, activities, and synthesis" loading="lazy" />
-            <figcaption>Micro-PoC workshop: agenda, activities, and outputs</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="design-decisions" open={openSection === 'design-decisions'} onToggle={toggleSection} label="06 / Design decisions" title="Which key design decisions did I make, and why?">
-        <div className="ai-case-copy">
-          <p>Based on research findings, we made explicit scope and architecture decisions:</p>
-          <ul className="ai-case-list">
-            <li><strong>Focused PoC Scope:</strong> Prioritized a conversational quote generator backed by a calculation engine, <strong>24/7 rule-backed product selection</strong>, room/zone quote structuring, custom labor/margin additions, and offer revision management.</li>
-            <li><strong>Deferred Legacy Integration:</strong> Excluded unfiltered access to deep legacy backend systems from the initial PoC phase to avoid unnecessary upfront integration expense.</li>
-          </ul>
-        </div>
-        <div className="ai-discovery-gallery">
-          <figure>
-            <img src={assetUrl('/ai-painter-opportunity-solution-tree.png')} alt="Opportunity Solution Tree mapping contractor opportunities and proof-of-concept solutions" loading="lazy" />
-            <figcaption>Opportunity Solution Tree — PoC phase</figcaption>
-          </figure>
-          <figure>
-            <img src={assetUrl('/ai-painter-micro-poc-workshop.png')} alt="Workshop agenda and activity map for defining Micro-PoC scope" loading="lazy" />
-            <figcaption>Micro-PoC scope-setting workshop</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="ai-use" open={openSection === 'ai-use'} onToggle={toggleSection} label="07 / AI" title="How did I use AI in this project?">
-        <div className="ai-case-copy">
-          <p>While the AI developers built and tested the system, <strong>I actively shaped the AI’s functional logic and behavior</strong> by:</p>
-          <ul className="ai-case-list">
-            <li>Preparing <strong>sample questions and answers</strong> to train and test the model.</li>
-            <li>Gathering requirements from client interactions and user interviews to write <strong>ideal responses</strong> that ensured the model understood domain-specific terminology.</li>
-            <li>Collaborating with the team to jointly establish operational rules for the AI reasoning engine.</li>
-          </ul>
-        </div>
-        <figure className="ai-product-path-figure">
-          <img className="ai-product-path" src={assetUrl('/ai-painter-product-path.avif')} alt="Product path diagram for the AI Painter Assistant" loading="lazy" />
-          <figcaption>Product path</figcaption>
-        </figure>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="quality-standards" open={openSection === 'quality-standards'} onToggle={toggleSection} label="08 / Quality standards" title="How did I set quality standards for the solution?">
-        <div className="ai-case-copy">
-          <p>To ensure reliability in a fast-changing AI environment, we established quantitative performance and engagement metrics to track user interaction and widget data reliability post-launch, alongside output accuracy validation during store-level testing with 42 contractors.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="team" open={openSection === 'team'} onToggle={toggleSection} label="09 / Collaboration" title="How did I work with the team and stakeholders?">
-        <div className="ai-case-copy">
-          <p>I partnered continuously with the <strong>2 client project managers and 2 AI developers</strong>. I translated raw research data into actionable requirements for the developers, aligned metrics with the client, and facilitated stakeholder buy-in for phased scoping decisions.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="results" open={openSection === 'results'} onToggle={toggleSection} label="10 / Results" title="What was the result?">
-        <div className="ai-case-copy">
-          <p>The validation phase yielded critical performance insights and strong demand signals:</p>
-          <ul className="ai-case-list">
-            <li><strong>High Demand:</strong> <strong>82% demanded automated quote preparation</strong>, and <strong>84% rated a 24/7 product selector as highly valuable</strong>.</li>
-            <li><strong>PoC Testing Segmentation:</strong> Testing with 42 contractors revealed that <strong>36% were Enthusiasts</strong> (ready for adoption) and <strong>48% were Skeptics</strong> (rejecting the tool due to trust and performance errors), while <strong>13% abandoned the test</strong> due to critical crashes.</li>
-            <li><strong>Core Insights:</strong> Users praised the professional appearance of final PDF proposals and the promise of speed, but critical trust issues—including mismatched recommendations, missing product lines like Sigma, and performance crashes—must be fixed before scaling.</li>
-          </ul>
-        </div>
-        <figure className="ai-business-value-figure">
-          <img src={assetUrl('/ai-painter-business-value.avif')} alt="Strategic dual value for contractors and the manufacturer" loading="lazy" />
-          <figcaption>Business value and strategic ROI</figcaption>
-        </figure>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="learnings" open={openSection === 'learnings'} onToggle={toggleSection} label="11 / Learnings" title="What did I learn, and what would I do differently?">
-        <div className="ai-case-copy">
-          <p>This project reinforced that technical co-pilots in traditional industries succeed only when they remove administrative friction without introducing new learning curves. Early testing with PoCs was crucial for uncovering reliability issues. Moving forward, <strong>fixing recommendation engine stability and eliminating system crashes</strong> must precede any new feature development.</p>
-        </div>
-      </CaseStudyAccordion>
-    </div>
-  )
-}
-
-function QCommerceCaseStudy() {
-  const [openSection, setOpenSection] = useState<string | null>(null)
-  const toggleSection = (id: string) => setOpenSection((current) => current === id ? null : id)
-
-  return (
-    <div className="ai-case-study">
-      <div className="ai-case-facts">
-        <div><span className="ui-label">Client</span><p>Biek dla sieci Biedronka</p></div>
-        <div><span className="ui-label">Timeline</span><p>Q4 2024 – Q3 2025</p></div>
-        <div>
-          <span className="ui-label">Public release</span>
-          <p>
-            <a href="https://lnkd.in/p/dD5QwW4v" target="_blank" rel="noreferrer">
-              Announcement on LinkedIn <span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
-            </a>
-          </p>
-        </div>
-        <div><span className="ui-label">Role</span><p>Founding Product Designer, leading end-to-end product discovery and UX/UI design; building app components from a component library created by a second Product Designer</p></div>
-        <div><span className="ui-label">Team</span><p>Product Manager, 2 iOS developers, 2 Android developers, QA engineers, Biedronka stakeholders, and a second Product Designer who joined as the project scaled</p></div>
-        <div><span className="ui-label">Outcome</span><p>Established Biek, a proprietary, scalable q-commerce mobile ecosystem for Biedronka with full control over the shopping journey, ready for future geographic expansion.</p></div>
-      </div>
-
-      <CaseStudyAccordion id="qcommerce-overview" open={openSection === 'qcommerce-overview'} onToggle={toggleSection} label="01 / Project overview" title="What was this project about, and who was it for?">
-        <div className="ai-case-copy">
-          <p className="ai-case-lead">As the founding Product Designer, I led end-to-end product discovery and UX/UI design for Biek, a high-performance q-commerce mobile application built for Biedronka (the largest retail network in Poland).</p>
-          <p>The goal was to transition away from a third-party platform and create a frictionless, intuitive mobile shopping experience from the ground up—bridging Biedronka’s physical retail efficiency with rapid digital delivery.</p>
-          <p>Operating in a fast-paced cross-functional environment, I collaborated closely with a Product Manager, 2 iOS developers, 2 Android developers, QA engineers, and key Biedronka stakeholders. As the project scaled, a second Product Designer joined to support the expanding scope.</p>
-          <figure className="ai-case-figure">
-            <img src={assetUrl('/qcommerce-project-team.png')} alt="Biek project team outside the Biedronka retail location" loading="lazy" />
-            <figcaption>The Biek project team at the Biedronka retail location.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="qcommerce-problem" open={openSection === 'qcommerce-problem'} onToggle={toggleSection} label="02 / Problem" title="What problem needed solving, and why did it matter?">
-        <div className="ai-case-copy">
-          <p>The objective was to design Biek as a frictionless, intuitive mobile shopping experience from the ground up. Key challenges included structuring a comprehensive information architecture and designing intuitive user flows for onboarding, catalog browsing, advanced search, barcode scanning, cart management, transparent promotion conditions, and real-time order status tracking with interactive maps.</p>
-          <p>Relying on an external vendor restricted access to granular user behavior data, limited assortment management efficiency, and prevented Biedronka from launching custom promotional mechanisms and tailored loyalty programs. An in-house platform would restore brand and data ownership and enable a high-frequency experience that could scale.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="qcommerce-role" open={openSection === 'qcommerce-role'} onToggle={toggleSection} label="03 / My role" title="What was my role, and what did I own?">
-        <div className="ai-case-copy">
-          <p>As the founding Product Designer, I led the end-to-end design strategy from day zero (Q4 2024 – Q3 2025), owning product discovery and UX/UI design for Biek through UAT and Friends &amp; Family release preparation. A second Product Designer later created the component library; I built app components using that library. With the project timeline, there was no time to establish a full design system.</p>
-          <ul className="ai-case-list">
-            <li><strong>0-to-1 product strategy and architecture:</strong> Led early discovery, information architecture, low-fidelity prototyping, complete user flow mapping, and the core visual language for the Biek mobile application.</li>
-            <li><strong>Baseline evaluations:</strong> Conducted stakeholder alignment sessions and evaluated other speed-delivery apps to translate logistics and business requirements into intuitive UX patterns.</li>
-            <li><strong>Quality alignment and testing preparation:</strong> Worked closely with QA to establish scope, test scenarios, and operational criteria for UAT and Friends &amp; Family release preparation.</li>
-          </ul>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="qcommerce-constraints" open={openSection === 'qcommerce-constraints'} onToggle={toggleSection} label="04 / Constraints" title="What constraints and challenges shaped the work?">
-        <div className="ai-case-copy">
-          <p>The project aimed to bridge Biedronka’s physical retail efficiency with rapid digital delivery through Biek, while designing clear flows for onboarding, catalog browsing, advanced search, barcode scanning, cart management, promotion conditions, and real-time order tracking.</p>
-          <p>The experience needed to support consistent cross-platform execution on iOS and Android while coordinating product, engineering, QA, and Biedronka client stakeholder needs under a fast-paced delivery schedule.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="qcommerce-approach" open={openSection === 'qcommerce-approach'} onToggle={toggleSection} label="05 / Approach" title="How did I approach the problem?">
-        <div className="ai-case-copy">
-          <ul className="ai-case-list">
-            <li><strong>End-to-end discovery and flow mapping:</strong> Mapped the complete user journey for Biek—from initial app launch and geo-location address verification to multi-step registration (Google/Apple SSO), dynamic cart views, checkout, and live order tracking.</li>
-            <li><strong>Component-based UI craft:</strong> Built app components using the component library created by a second Product Designer, including snackbars, interactive banners, and Product Detail Page (PDP) layouts for consistent iOS and Android execution. The project timeline did not allow for a full design system.</li>
-            <li><strong>Quality alignment:</strong> Worked with QA to establish scope, test scenarios, and operational criteria for UAT and Friends &amp; Family release preparation.</li>
-          </ul>
-          <figure className="ai-case-figure ai-case-figure-map">
-            <img src={assetUrl('/qcommerce-application-map.png')} alt="Application map prepared at the start of the Biek project based on its requirements" loading="lazy" />
-            <figcaption>Biek application map prepared at the start of the project from its requirements.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="qcommerce-ai" open={openSection === 'qcommerce-ai'} onToggle={toggleSection} label="06 / AI collaboration" title="How did I use AI during the project?">
-        <div className="ai-case-copy">
-          <p>Throughout discovery and execution, I integrated AI tools as a strategic co-pilot to brainstorm and challenge design hypotheses, structure backlog tasks, organize work distribution, and accelerate visual inspiration gathering for Biek.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="qcommerce-impact" open={openSection === 'qcommerce-impact'} onToggle={toggleSection} label="07 / Impact &amp; handover" title="What did I deliver, and how was the project handed over?">
-        <div className="ai-case-copy">
-          <p>I owned and shaped the product design for Biek from initial concept through comprehensive wireframing and high-fidelity UI design. I built app components using the component library created by a second Product Designer, then iterated and refined the core experience through User Acceptance Testing (UAT) and Friends &amp; Family (F&amp;F) release phases.</p>
-          <p>At this milestone, I handed over subsequent product phases to a fellow designer to lead the rollout.</p>
-          <p>
-            <a
-              href="https://lnkd.in/p/dD5QwW4v"
-              target="_blank"
-              rel="noreferrer"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'underline', textUnderlineOffset: '3px' }}
-            >
-              Read the release announcement on LinkedIn <span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
-            </a>
-          </p>
-        </div>
-      </CaseStudyAccordion>
-    </div>
-  )
-}
-
-function LufthansaLiveActivitiesCaseStudy() {
-  const [openSection, setOpenSection] = useState<string | null>(null)
-  const toggleSection = (id: string) => setOpenSection((current) => current === id ? null : id)
-
-  return (
-    <div className="ai-case-study">
-      <div className="ai-case-facts">
-        <div><span className="ui-label">Client</span><p>Lufthansa</p></div>
-        <div><span className="ui-label">Timeline</span><p>2024</p></div>
-        <div><span className="ui-label">Scope</span><p>Cross-platform flight updates for iOS Live Activities, Android Widgets, and Apple Watch</p></div>
-        <div><span className="ui-label">Role</span><p>Senior Product Designer &amp; UX Researcher</p></div>
-        <div><span className="ui-label">Team</span><p>iOS and Android developers, Product Owner, Product Manager, and UX researcher</p></div>
-        <div><span className="ui-label">Outcome</span><p>Established a cross-platform UX foundation and pre-launch tracking framework (part of the experience awarded World’s Best Airline App 2024).</p></div>
-      </div>
-
-      <CaseStudyAccordion id="lufthansa-problem" open={openSection === 'lufthansa-problem'} onToggle={toggleSection} label="01 / Problem" title="What was the core problem?">
-        <div className="ai-case-copy">
-          <p className="ai-case-lead">Uncertainty during air travel—especially around gate changes, delays, and tight connections—is a major trigger for passenger anxiety.</p>
-          <p>Passengers often have to unlock their phones, refresh an app, or search flight information display boards in crowded terminals. The goal was to deliver real-time, glanceable flight updates directly to the Lock Screen. While iOS natively supports Live Activities via Dynamic Island and Lock Screens, Android required custom-built widgets to provide a comparable experience.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="lufthansa-role" open={openSection === 'lufthansa-role'} onToggle={toggleSection} label="02 / My role" title="How did I approach team collaboration and define my scope?">
-        <div className="ai-case-copy">
-          <p>As the Senior Product Designer &amp; UX Researcher, I managed the product process in close collaboration with iOS developers, Android developers, a Product Owner (PO), a Product Manager (PM), and a UX researcher.</p>
-          <p>My responsibilities included aligning cross-functional teams through structured workshops, orchestrating quantitative and qualitative research, using AI to synthesize user feedback, navigating strict operating-system limitations, and bridging platform differences to deliver a unified cross-platform UX.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="lufthansa-research" open={openSection === 'lufthansa-research'} onToggle={toggleSection} label="03 / Research" title="What did our research uncover?">
-        <div className="ai-case-copy">
-          <p>We began with a quantitative survey (<strong>N = 177</strong>, delivering <strong>708 answers</strong>) to understand which information passengers prioritize at different stages of their journey.</p>
-          <ul className="ai-case-list">
-            <li><strong>High usefulness of real-time updates:</strong> Continuous updates before boarding received an average usefulness rating of <strong>4.61 out of 5</strong>.</li>
-            <li><strong>Information hierarchy:</strong> Passengers prioritized a boarding-start countdown, gate location, and seat information over general departure times.</li>
-            <li><strong>Visual and copy misunderstandings:</strong> The early three-segment progress line caused confusion. Brand yellow was read as a warning state, while “m” was understood as meters rather than minutes.</li>
-            <li><strong>Privacy concerns:</strong> Users were apprehensive about full passenger names appearing on public Lock Screens.</li>
-            <li><strong>Irregular situations:</strong> During delays, passengers urgently wanted to know how long the delay was and whether they would make their connection.</li>
-          </ul>
-          <figure className="ai-case-figure">
-            <img src={assetUrl('/lufthansa-live-activities-journey-outcomes.webp')} alt="Research outcomes and information priorities across pre-boarding, boarding, and in-flight stages" loading="lazy" />
-            <figcaption>Passenger needs and information priorities across key phases of the journey.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="lufthansa-process" open={openSection === 'lufthansa-process'} onToggle={toggleSection} label="04 / Process" title="How did we structure the design process and prototype validation?">
-        <div className="ai-case-copy">
-          <p>To balance fast value validation with a longer-term UX vision, I structured the work into four phases:</p>
-          <ol className="ai-case-list">
-            <li><strong>AI-powered research synthesis:</strong> Synthesized survey data and qualitative transcripts into functional requirements for Pre-Boarding, Boarding, and In-Flight/Transfer journey stages.</li>
-            <li><strong>Strategic ideation and workshops:</strong> Developed parallel directions—Low-Hanging Fruits and Major Rework—and facilitated alignment workshops with developers, POs, and PMs to assess technical feasibility and implementation probability.</li>
-            <li><strong>Usability testing and validation:</strong> Planned and conducted moderated qualitative testing to compare both prototypes, assess real-world usability, validate layout choices, and identify edge cases such as offline states and OS-specific entry points.</li>
-            <li><strong>Pains vs. Needs matrix:</strong> Translated testing feedback into structured matrices, turning user frustrations into actionable UI design guidelines.</li>
-          </ol>
-          <figure className="ai-case-figure">
-            <img src={assetUrl('/lufthansa-live-activities-research-process.png')} alt="Iterative research and validation process mapping passenger pain points to technical solutions" loading="lazy" />
-            <figcaption>Iterative research and validation: mapping passenger pain points to technical solutions.</figcaption>
-          </figure>
-          <figure className="ai-case-figure">
-            <img src={assetUrl('/lufthansa-live-activities-test-scenario.png')} alt="Moderated test scenario with questions for evaluating flight status information and Live Activities prototypes" loading="lazy" />
-            <figcaption>Moderated test scenarios used to evaluate clarity, usefulness, and passenger needs.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="lufthansa-decisions" open={openSection === 'lufthansa-decisions'} onToggle={toggleSection} label="05 / Design decisions" title="What were the key design decisions and cross-platform considerations?">
-        <div className="ai-case-copy">
-          <ul className="ai-case-list">
-            <li><strong>UI design overhaul:</strong> Refined the final interface to work within the strict vertical height limits of Lock Screen containers.</li>
-            <li><strong>Cross-platform parity:</strong> Created a consistent experience across iOS Live Activities and custom Android Widgets, and extended the system to Apple Watch displays.</li>
-            <li><strong>Clarity in irregular cases:</strong> Refined layouts to provide immediate answers during flight cancellations and delays, including the impact on onward connections.</li>
-          </ul>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="lufthansa-impact" open={openSection === 'lufthansa-impact'} onToggle={toggleSection} label="06 / Impact &amp; learning" title="What was the impact, and what did I learn?">
-        <div className="ai-case-copy">
-          <p>Post-launch performance metrics are not available because I moved to a new project before rollout. In collaboration with PMs and engineering leads, we established foundational tracking frameworks for user interaction, expansion rates, and widget data reliability.</p>
-          <p>The research, AI-assisted synthesis, and prototype validation established a scalable cross-platform foundation for reducing passenger uncertainty and travel anxiety.</p>
-          <figure className="ai-case-figure ai-case-figure-phone">
-            <img src={assetUrl('/lufthansa-live-activities-update.png')} alt="Lufthansa app update announcement introducing the Live Activities feature" loading="lazy" />
-            <figcaption>The Lufthansa app update introducing Live Activities and real-time flight updates.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-    </div>
-  )
-}
-
-function LufthansaBaggageReportingCaseStudy() {
-  const [openSection, setOpenSection] = useState<string | null>(null)
-  const toggleSection = (id: string) => setOpenSection((current) => current === id ? null : id)
-
-  return (
-    <div className="ai-case-study">
-      <div className="ai-case-facts">
-        <div><span className="ui-label">Client</span><p>Lufthansa</p></div>
-        <div><span className="ui-label">Timeline</span><p>2024</p></div>
-        <div><span className="ui-label">Scope</span><p>UX research, information architecture, prototyping, and UI design for delayed baggage reporting</p></div>
-        <div><span className="ui-label">Role</span><p>Senior Product Designer</p></div>
-        <div><span className="ui-label">Team</span><p>iOS and Android developers, Product Owner, Product Manager, and UX researcher</p></div>
-        <div><span className="ui-label">Outcome</span><p>Established a self-service reporting flow informed by passenger research and usability validation. The project focused on experience quality rather than post-launch metrics.</p></div>
-      </div>
-
-      <CaseStudyAccordion id="baggage-problem" open={openSection === 'baggage-problem'} onToggle={toggleSection} label="01 / Problem" title="What was the core problem and context?">
-        <div className="ai-case-copy">
-          <p className="ai-case-lead">Lost or delayed luggage can trigger immediate panic, uncertainty, and long queues at airport help desks.</p>
-          <p>According to the <strong>2023 SITA Baggage IT Insights report</strong>, 41% of baggage complaints stem from a lack of status information and difficulty reporting delays. At the same time, 69% of passengers strongly prefer reporting missing bags directly through a mobile app rather than dealing with desk agents.</p>
-          <p>The goal was to redesign the delayed baggage flow in the mobile app, giving passengers a clear way to report and track missing luggage after landing while reducing operational overhead for airline customer support.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="baggage-role" open={openSection === 'baggage-role'} onToggle={toggleSection} label="02 / My role" title="What was my role, and how did I collaborate with the team?">
-        <div className="ai-case-copy">
-          <p>As Senior Product Designer, I was responsible for UX research, information architecture, prototyping, and UI design.</p>
-          <p>I worked closely with iOS developers, Android developers, a Product Owner (PO), a Product Manager (PM), and a UX researcher to align on technical feasibility and contextual interface states, including the differences between mid-flight and post-landing situations.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="baggage-research" open={openSection === 'baggage-research'} onToggle={toggleSection} label="03 / Research &amp; testing" title="How did I approach user research and usability testing?">
-        <div className="ai-case-copy">
-          <p>I formulated research hypotheses, set testing objectives, and ran qualitative usability sessions with passengers to uncover key behaviors and friction in the reporting flow.</p>
-          <ul className="ai-case-list">
-            <li><strong>Friction in expanded states:</strong> Expanding a passenger information tab caused the main reporting call to action (CTA) to disappear from view.</li>
-            <li><strong>Need for automatic data mapping:</strong> Manual entry felt stressful. Showing bag numbers and weights beneath each passenger’s name reduced cognitive load.</li>
-            <li><strong>Clear next steps:</strong> Explicit descriptions, icons, and real-time status guidance reassured passengers that their report had been submitted correctly.</li>
-          </ul>
-          <figure className="ai-baggage-figure">
-            <img src={assetUrl('/lufthansa-baggage-testing-assumptions.webp')} alt="Testing assumptions for the Lufthansa baggage reporting flow" loading="lazy" />
-            <figcaption>Testing assumptions: validating the reporting flow and passenger details.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="baggage-ai" open={openSection === 'baggage-ai'} onToggle={toggleSection} label="04 / AI in research" title="How did we use AI in the workflow?">
-        <div className="ai-case-copy">
-          <p>AI was used during qualitative research to help synthesize findings and generate structured diagnostic reports from user sessions. It supported research analysis only; it was not part of the app experience or used to generate code.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="baggage-decisions" open={openSection === 'baggage-decisions'} onToggle={toggleSection} label="05 / Design decisions" title="What were the key information architecture and design solutions?">
-        <div className="ai-case-copy">
-          <p>I restructured the flow so reporting options and baggage allowance details were intuitive and easy to access.</p>
-          <ul className="ai-case-list">
-            <li><strong>Persistent reporting action:</strong> Kept reporting options sticky and visible, including when information tabs are expanded.</li>
-            <li><strong>Less manual input:</strong> Used passenger context to automatically populate baggage details and simplify reporting.</li>
-            <li><strong>Reassuring status feedback:</strong> Added contextual status indicators to confirm what happens after a report is submitted.</li>
-          </ul>
-          <figure className="ai-baggage-figure">
-            <img src={assetUrl('/lufthansa-baggage-overview-redesign.png')} alt="Redesigned Lufthansa baggage overview with expanded passenger baggage details and a persistent report button" loading="lazy" />
-            <figcaption>Redesigned baggage overview with passenger details and a reporting action that stays visible.</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="baggage-impact" open={openSection === 'baggage-impact'} onToggle={toggleSection} label="06 / Impact &amp; learning" title="What was the impact, and what did I learn?">
-        <div className="ai-case-copy">
-          <p>The project focused on information architecture, UX research, usability validation, and self-service flow design rather than post-launch metrics tracking. The redesign established a clear digital mechanism for reporting and tracking delayed baggage.</p>
-          <p>In high-anxiety travel situations, removing cognitive friction and automating data entry can turn a stressful bureaucratic process into a more seamless, empowering self-service experience.</p>
-        </div>
-      </CaseStudyAccordion>
-    </div>
-  )
-}
-
-function MacronutrientTrackerCaseStudy() {
-  const [openSection, setOpenSection] = useState<string | null>(null)
-  const toggleSection = (id: string) => setOpenSection((current) => current === id ? null : id)
-
-  return (
-    <div className="ai-case-study">
-      <div className="ai-case-facts">
-        <div><span className="ui-label">Product</span><p>MakroMapa</p></div>
-        <div><span className="ui-label">Timeline</span><p>2019–2021</p></div>
-        <div><span className="ui-label">Scope</span><p>UX/UI design, research, interface patterns, component systems, and app promotion</p></div>
-        <div><span className="ui-label">Role</span><p>Co-founder &amp; UX/UI Designer</p></div>
-        <div><span className="ui-label">Team</span><p>Two co-founders: myself (UX/UI Designer) and my husband (Flutter developer)</p></div>
-        <div><span className="ui-label">Outcome</span><p>Grew an organic community to nearly 1,000 followers and gained practical UX/UI design experience. The app did not achieve a validated business model.</p></div>
-      </div>
-
-      <CaseStudyAccordion id="makromapa-genesis" open={openSection === 'makromapa-genesis'} onToggle={toggleSection} label="01 / Project genesis" title="What was the core problem, and how did the project start?">
-        <div className="ai-case-copy">
-          <p className="ai-case-lead">In 2019, tracking daily macros while eating out felt like a guessing game. Seeing a gap in the Polish market for a restaurant macro tracker, my husband and I decided to build MakroMapa.</p>
-          <p>My husband led Flutter development while I worked as a UX/UI designer, carried out research, and promoted the app. Our promotion grew an organic community of nearly <strong>1,000 followers</strong>. After maintaining the app for three years without a validated business model, we recognized that we had been building feature-driven UI based on personal assumptions rather than a real product strategy.</p>
-          <figure className="ai-case-figure">
-            <img src={assetUrl('/makromapa-add-dish-flow.png')} alt="MakroMapa flow for adding a restaurant dish, from choosing a place to submitting its nutritional information" loading="lazy" />
-            <figcaption>Adding a dish in MakroMapa: from selecting a place to submitting its nutritional details (2019).</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="makromapa-role" open={openSection === 'makromapa-role'} onToggle={toggleSection} label="02 / My role" title="What was my role, and how was the team structured?">
-        <div className="ai-case-copy">
-          <p>The team consisted of two co-founders: my husband, who led Flutter development, and me as UX/UI designer.</p>
-          <p>I was responsible for research, UX/UI design, component systems, interface patterns, and promoting the app.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="makromapa-validation" open={openSection === 'makromapa-validation'} onToggle={toggleSection} label="03 / Research &amp; validation" title="How did we handle research, testing, and validation?">
-        <div className="ai-case-copy">
-          <p>Initially, the project was my practical learning sandbox. I learned to work with iOS and Android UI patterns and built component systems while developing the app.</p>
-          <p>Looking back, we skipped foundational product validation. We did not conduct early qualitative interviews, market sizing, or structured usability testing before committing engineering effort. We continued adding features in a linear vacuum, relying on our own intuition rather than evidence from users or the market.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="makromapa-ai" open={openSection === 'makromapa-ai'} onToggle={toggleSection} label="04 / AI" title="Was AI used during the project?">
-        <div className="ai-case-copy">
-          <p>No. Artificial intelligence tools were not used during MakroMapa’s design or development between 2019 and 2021; they were not yet commonly integrated into these workflows.</p>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="makromapa-learnings" open={openSection === 'makromapa-learnings'} onToggle={toggleSection} label="05 / Critical learnings" title="What were the critical mistakes and product learnings?">
-        <div className="ai-case-copy">
-          <ul className="ai-case-list">
-            <li><strong>Feature creep and technical debt:</strong> Continuously adding unverified features increased app size and maintenance overhead without proving user value.</li>
-            <li><strong>No monetization or financial planning:</strong> We paid recurring app store maintenance fees for 1.5 years without first calculating operating costs or testing subscription conversion paths.</li>
-            <li><strong>Output over outcomes:</strong> We shipped updates without monitoring post-launch retention, usage metrics, or business viability.</li>
-          </ul>
-        </div>
-      </CaseStudyAccordion>
-
-      <CaseStudyAccordion id="makromapa-impact" open={openSection === 'makromapa-impact'} onToggle={toggleSection} label="06 / Impact &amp; reflection" title="What was the ultimate impact, and what did I learn?">
-        <div className="ai-case-copy">
-          <p>MakroMapa did not become a commercial success, but it became my most important professional learning lab. The project reshaped my design practice: a polished interface is not enough without validated problem-solution fit, meaningful metrics, and alignment frameworks such as Opportunity Solution Trees (OST).</p>
-          <p>This hands-on experience strengthened my UX/UI design practice and taught me to pair design and research with thoughtful app promotion and early validation.</p>
-          <p>We did not track detailed financial or retention metrics. The figures we can substantiate are the organic community growth to nearly 1,000 followers and app store maintenance fees paid for 1.5 years.</p>
-          <figure className="ai-case-figure ai-case-figure-phone">
-            <img src={assetUrl('/makromapa-google-play-early-access.jpg')} alt="MakroMapa listed in Google Play early access on a phone in 2019" loading="lazy" />
-            <figcaption>MakroMapa in Google Play early access (2019).</figcaption>
-          </figure>
-          <figure className="ai-case-figure">
-            <img src={assetUrl('/makromapa-app-store-presentation.png')} alt="Promotional presentation of an early MakroMapa app version for the App Store in 2019" loading="lazy" />
-            <figcaption>Promotional presentation of an early MakroMapa app version for the App Store (2019).</figcaption>
-          </figure>
-        </div>
-      </CaseStudyAccordion>
-    </div>
-  )
-}
-
 const milestones = [
   {
     years: '2025 — 2026',
@@ -847,7 +280,7 @@ const quotes: [string, string, string, string?][] = [
   ],
 ]
 
-type ThemeId = 'reading-at-night' | 'just-white' | 'freaky' | 'so-pro'
+type ThemeId = 'reading-at-night' | 'just-white'
 
 interface ThemeOption {
   id: ThemeId
@@ -884,28 +317,6 @@ const themeOptions: ThemeOption[] = [
     accent: '#E6552F',
     isLight: true,
   },
-  {
-    id: 'freaky',
-    name: 'Freaky',
-    bg: '#D4F74A',
-    text: '#260D1A',
-    textSecondary: '#5C2843',
-    border: '#B8DA35',
-    surface: '#C5E83F',
-    accent: '#5C2843',
-    isLight: true,
-  },
-  {
-    id: 'so-pro',
-    name: 'So pro',
-    bg: '#141E33',
-    text: '#EDF2FA',
-    textSecondary: '#8A9EC2',
-    border: '#243354',
-    surface: '#1C2945',
-    accent: '#7BA7FF',
-    isLight: false,
-  },
 ]
 
 function ThemeControl({ value, onChange }: { value: ThemeId; onChange: (id: ThemeId) => void }) {
@@ -937,10 +348,32 @@ function ThemeControl({ value, onChange }: { value: ThemeId; onChange: (id: Them
   )
 }
 
-function ReferenceCard({ quote, name, title, url }: { quote: string; name: string; title: string; url?: string }) {
+function ReferenceCard({
+  quote,
+  name,
+  title,
+  url,
+  expandNonce,
+  highlighted,
+}: {
+  quote: string
+  name: string
+  title: string
+  url?: string
+  expandNonce?: number
+  highlighted?: boolean
+}) {
   const [expanded, setExpanded] = useState(false)
   const [textHeight, setTextHeight] = useState<string>('6.1em')
   const textRef = useRef<HTMLParagraphElement>(null)
+  const lastNonceRef = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    if (expandNonce && expandNonce !== lastNonceRef.current) {
+      lastNonceRef.current = expandNonce
+      setExpanded(true)
+    }
+  }, [expandNonce])
 
   useEffect(() => {
     const text = textRef.current
@@ -962,7 +395,10 @@ function ReferenceCard({ quote, name, title, url }: { quote: string; name: strin
   }, [expanded])
 
   return (
-    <blockquote className="quote">
+    <blockquote
+      className={`quote ${highlighted ? 'search-target-flash' : ''}`}
+      data-search-id={`reference:${name}`}
+    >
       <p ref={textRef} style={{ maxHeight: textHeight }}>“{quote}”</p>
       <button className="quote-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         {expanded ? 'Show less' : 'Read more'}
@@ -1038,14 +474,40 @@ export default function App() {
   const [activeProject, setActiveProject] = useState<WorkProject | null>(() => (
     workProjects.find((project) => window.location.pathname.endsWith(`/work/${project.slug}`) || (project.slug === 'biek-biedronka' && window.location.pathname.endsWith('/work/retail-speed-logistics'))) ?? null
   ))
+  const [requestedAccordion, setRequestedAccordion] = useState<{ id: string; nonce: number } | null>(null)
+  const [requestedReference, setRequestedReference] = useState<{ name: string; nonce: number } | null>(null)
+  const [highlightedSearchId, setHighlightedSearchId] = useState<string | null>(null)
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<{ searchId: string; isAccordion: boolean; nonce: number } | null>(null)
   const audienceRowRef = useRef<HTMLDivElement>(null)
   const audienceButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const [indicatorPosition, setIndicatorPosition] = useState<{ left: number; top: number } | null>(null)
   const palette = useMemo(() => themeOptions.find((option) => option.id === themeId) ?? themeOptions[1], [themeId])
+  const searchEntries = useMemo(
+    () =>
+      buildSearchIndex({
+        audiences,
+        audienceCopy,
+        workProjects,
+        beyondIntro:
+          'My superpower? I take responsibility for the entire process. I am not afraid to lead projects or facilitate workshops, and I enjoy doing so in engaging, unconventional ways that deliver better results.',
+        beyondSkills,
+        milestones,
+        quotes,
+        contact: {
+          availability: 'Open to new opportunities',
+          email: 'agnieszka.w.malik@gmail.com',
+          note: "I love working with the team offline, but I'm also available for remote-friendly work.",
+          actions: ['LinkedIn', 'Download CV'],
+        },
+      }),
+    [],
+  )
 
   useLayoutEffect(() => {
-    if (activeProject) window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [activeProject])
+    if (activeProject && !pendingScrollTarget) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+  }, [activeProject, pendingScrollTarget])
 
   useEffect(() => {
     if (!isLoading) return
@@ -1108,13 +570,98 @@ export default function App() {
     return () => { revealObserver.disconnect(); sectionObserver.disconnect() }
   }, [activeProject])
 
-  const openProject = (project: WorkProject) => {
+  const openProject = (project: WorkProject, options?: { skipLoader?: boolean }) => {
     const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
     window.history.pushState({}, '', `${basePath}/work/${project.slug}`)
     setActiveProject(project)
     setMenuOpen(false)
-    setLoaderKey((key) => key + 1)
-    setIsLoading(true)
+    if (!options?.skipLoader) {
+      setLoaderKey((key) => key + 1)
+      setIsLoading(true)
+    }
+  }
+
+  useEffect(() => {
+    if (!pendingScrollTarget) return
+
+    let settleTimeout: number | undefined
+    let highlightTimeout: number | undefined
+
+    const frame = requestAnimationFrame(() => {
+      const targetEl = document.querySelector<HTMLElement>(`[data-search-id="${CSS.escape(pendingScrollTarget.searchId)}"]`)
+      if (!targetEl) return
+
+      targetEl.closest('.reveal')?.classList.add('visible')
+      targetEl.scrollIntoView({
+        behavior: 'smooth',
+        block: pendingScrollTarget.isAccordion ? 'start' : 'center',
+      })
+      setHighlightedSearchId(pendingScrollTarget.searchId)
+
+      if (pendingScrollTarget.isAccordion) {
+        settleTimeout = window.setTimeout(() => {
+          const rect = targetEl.getBoundingClientRect()
+          if (rect.top < 16 || rect.top > window.innerHeight * 0.55) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+        }, 480)
+      }
+
+      highlightTimeout = window.setTimeout(() => {
+        setHighlightedSearchId((current) => (current === pendingScrollTarget.searchId ? null : current))
+        setPendingScrollTarget((current) => (current?.nonce === pendingScrollTarget.nonce ? null : current))
+      }, 2200)
+    })
+
+    return () => {
+      cancelAnimationFrame(frame)
+      if (settleTimeout !== undefined) window.clearTimeout(settleTimeout)
+      if (highlightTimeout !== undefined) window.clearTimeout(highlightTimeout)
+    }
+  }, [pendingScrollTarget, activeProject])
+
+  const handleSelectSearchMatch = (match: SearchMatch) => {
+    const { target } = match.entry
+    const nonce = Date.now()
+    setMenuOpen(false)
+
+    if (target.projectSlug) {
+      const project = workProjects.find((item) => item.slug === target.projectSlug)
+      if (project) {
+        if (activeProject?.slug !== project.slug) {
+          openProject(project, { skipLoader: true })
+        }
+        setRequestedAccordion(target.accordionId ? { id: target.accordionId, nonce } : null)
+        setPendingScrollTarget({
+          searchId: target.searchId,
+          isAccordion: Boolean(target.accordionId),
+          nonce,
+        })
+        return
+      }
+    }
+
+    if (activeProject) {
+      const basePath = import.meta.env.BASE_URL || '/'
+      window.history.pushState({}, '', basePath)
+      setActiveProject(null)
+    }
+
+    if (target.audience) {
+      setAudience(target.audience)
+    }
+    if (target.milestoneIndex !== undefined) {
+      setExpandedMilestone(target.milestoneIndex)
+    }
+    if (target.referenceName) {
+      setRequestedReference({ name: target.referenceName, nonce })
+    }
+
+    setPendingScrollTarget({
+      searchId: target.searchId,
+      isAccordion: target.milestoneIndex !== undefined,
+      nonce,
+    })
   }
 
   const goTo = (id: string) => {
@@ -1172,13 +719,17 @@ export default function App() {
             ? <button className="back-to-main" onClick={() => goTo('intro')}><span aria-hidden="true">←</span> Back to main page</button>
             : sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
         </nav>
+        <SidebarSearch entries={searchEntries} onSelectMatch={handleSelectSearchMatch} />
         <ThemeControl value={themeId} onChange={setThemeId} />
       </aside>
 
       <main className={activeProject ? 'project-main' : ''}>
         {activeProject ? (
           <section className="project-detail reveal visible">
-            <header className="project-hero">
+            <header
+              className={`project-hero ${highlightedSearchId === `project:${activeProject.slug}:hero` ? 'search-target-flash' : ''}`}
+              data-search-id={`project:${activeProject.slug}:hero`}
+            >
               <figure className="project-hero-image">
                 <img src={activeProject.image} alt={activeProject.imageAlt} />
               </figure>
@@ -1189,24 +740,38 @@ export default function App() {
                 <div className="project-tags">{activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
               </div>
             </header>
-            {activeProject.slug === 'ai-painter-assistant' ? <AIPainterCaseStudy /> : (activeProject.slug === 'biek-biedronka' || activeProject.slug === 'retail-speed-logistics') ? <QCommerceCaseStudy /> : activeProject.slug === 'lufthansa-live-activities' ? <LufthansaLiveActivitiesCaseStudy /> : activeProject.slug === 'lufthansa-baggage-reporting' ? <LufthansaBaggageReportingCaseStudy /> : activeProject.slug === 'macronutrient-tracker' ? <MacronutrientTrackerCaseStudy /> : (
-              <>
-                <div className="project-story">
-                  <p className="project-story-lead">{activeProject.description}</p>
-                  <div className="project-story-copy">
-                    <span className="ui-label">About the project</span>
-                    <p>{activeProject.detail}</p>
+            {(() => {
+              const caseStudySpec = getCaseStudySpec(activeProject.slug)
+              if (caseStudySpec) {
+                return (
+                  <CaseStudyView
+                    key={activeProject.slug}
+                    slug={activeProject.slug}
+                    spec={caseStudySpec}
+                    requestedAccordion={requestedAccordion}
+                    highlightedSearchId={highlightedSearchId}
+                  />
+                )
+              }
+              return (
+                <>
+                  <div className="project-story">
+                    <p className="project-story-lead">{activeProject.description}</p>
+                    <div className="project-story-copy">
+                      <span className="ui-label">About the project</span>
+                      <p>{activeProject.detail}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="project-gallery">
-                  {activeProject.detailImages.map((image, index) => (
-                    <figure key={image}>
-                      <img src={image} alt={`${activeProject.title} — project visual ${index + 1}`} loading="lazy" />
-                    </figure>
-                  ))}
-                </div>
-              </>
-            )}
+                  <div className="project-gallery">
+                    {activeProject.detailImages.map((image, index) => (
+                      <figure key={image}>
+                        <img src={image} alt={`${activeProject.title} — project visual ${index + 1}`} loading="lazy" />
+                      </figure>
+                    ))}
+                  </div>
+                </>
+              )
+            })()}
             {nextProject && (
               <div className="project-next">
                 <a href={`/work/${nextProject.slug}`} aria-label={`Next project: ${nextProject.title}`} onClick={(event) => { event.preventDefault(); openProject(nextProject) }}>
@@ -1242,7 +807,11 @@ export default function App() {
               </span>
             )}
           </div>
-          <div className="audience-copy" key={audience}>
+          <div
+            className={`audience-copy ${highlightedSearchId === `intro:${audience}` ? 'search-target-flash' : ''}`}
+            key={audience}
+            data-search-id={`intro:${audience}`}
+          >
             {audienceCopy[audience].map((p, i) => <p key={i}>{p}</p>)}
             {audience === 'Video' && <VideoPanel />}
           </div>
@@ -1252,7 +821,11 @@ export default function App() {
           <h2 className="section-title beyond-title"><span className="beyond-title-word">Recent</span> projects</h2>
           <div className="work-list">
             {workProjects.map((project) => (
-              <article className="work-showcase-row" key={project.slug}>
+              <article
+                className={`work-showcase-row ${highlightedSearchId === `work:${project.slug}` ? 'search-target-flash' : ''}`}
+                key={project.slug}
+                data-search-id={`work:${project.slug}`}
+              >
                 <button className="work-row work-showcase-item work-project-link" type="button" onClick={() => openProject(project)}>
                   <figure className="work-project-thumb" aria-hidden="true">
                     <img src={project.image} alt="" loading="lazy" />
@@ -1276,10 +849,19 @@ export default function App() {
 
         <section id="about" className="reveal">
           <h2 className="section-title beyond-title"><span className="beyond-title-word">Beyond</span> skills</h2>
-          <p className="beyond-intro"><strong>My superpower?</strong> I take responsibility for the entire process. I am not afraid to lead projects or facilitate workshops, and I enjoy doing so in engaging, unconventional ways that deliver better results.</p>
+          <p
+            className={`beyond-intro ${highlightedSearchId === 'beyond:intro' ? 'search-target-flash' : ''}`}
+            data-search-id="beyond:intro"
+          >
+            <strong>My superpower?</strong> I take responsibility for the entire process. I am not afraid to lead projects or facilitate workshops, and I enjoy doing so in engaging, unconventional ways that deliver better results.
+          </p>
           <div className="beyond-skills">
             {beyondSkills.map((skill, index) => (
-              <article className="beyond-skill" key={skill.title}>
+              <article
+                className={`beyond-skill ${highlightedSearchId === `beyond:${index}` ? 'search-target-flash' : ''}`}
+                key={skill.title}
+                data-search-id={`beyond:${index}`}
+              >
                 <div className="beyond-skill-heading">
                   <span className="ui-label">0{index + 1}</span>
                   <h3>{skill.title}</h3>
@@ -1326,7 +908,11 @@ export default function App() {
             {milestones.map((milestone, index) => {
               const isOpen = expandedMilestone === index
               return (
-                <article className={`milestone ${isOpen ? 'open' : ''}`} key={milestone.years}>
+                <article
+                  className={`milestone ${isOpen ? 'open' : ''} ${highlightedSearchId === `milestone:${index}` ? 'search-target-flash' : ''}`}
+                  key={milestone.years}
+                  data-search-id={`milestone:${index}`}
+                >
                   <button
                     className="milestone-trigger"
                     type="button"
@@ -1351,11 +937,25 @@ export default function App() {
         <section id="references" className="reveal">
           <h2 className="section-title">References</h2>
           <div className="quote-grid">
-            {quotes.map(([quote, name, title, url]) => <ReferenceCard key={name} quote={quote} name={name} title={title} url={url} />)}
+            {quotes.map(([quote, name, title, url]) => (
+              <ReferenceCard
+                key={name}
+                quote={quote}
+                name={name}
+                title={title}
+                url={url}
+                expandNonce={requestedReference?.name === name ? requestedReference.nonce : undefined}
+                highlighted={highlightedSearchId === `reference:${name}`}
+              />
+            ))}
           </div>
         </section>
 
-        <section id="contact" className="contact reveal">
+        <section
+          id="contact"
+          className={`contact reveal ${highlightedSearchId === 'contact:main' ? 'search-target-flash' : ''}`}
+          data-search-id="contact:main"
+        >
           <div className="contact-grid">
             <div>
               <p className="availability"><span aria-hidden="true" />Open to new opportunities</p>

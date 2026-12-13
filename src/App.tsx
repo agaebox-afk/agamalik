@@ -190,7 +190,6 @@ const milestones = [
     place: 'Lufthansa Group Digital Hangar',
     title: 'Deep growth and key Lufthansa projects',
     achievements: [
-      'Led high-visibility flight day initiatives.',
       'Aligned a multi-carrier white-label design system.',
       'Designed the iOS Live Activities integration.',
       'Created end-to-end self-service baggage reporting recovery flows.',

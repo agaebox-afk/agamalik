@@ -32,7 +32,7 @@ function getPromptForMood(mood: MascotMood): string {
   if (mood === 'scroll') return 'Scroll down to explore projects, milestones & more ↓'
   if (mood === 'work') return 'Here you’ll find Aga’s recent and most interesting projects ↓'
   if (mood === 'contact') return 'Thanks for scrolling all the way down! Ready to build something together? ↓'
-  return 'Pick a perspective below — or ask a quick question.'
+  return 'Welcome to Aga’s portfolio! Pick a perspective below — or ask a quick question.'
 }
 
 function isDownwardGazeMood(mood: MascotMood): boolean {

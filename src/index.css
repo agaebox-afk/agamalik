@@ -684,8 +684,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .sidebar { width: 100%; top: 64px; bottom: auto; left: 0; right: 0; align-items: flex-end; height: calc(100dvh - 64px); max-height: calc(100dvh - 64px); padding: 28px 20px 24px; transform: translateX(100%); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; transition: transform .3s ease, background-color .4s ease; }
   .sidebar.open { transform: translateX(0); }
   .desktop-wordmark { display: none; }
-  .sidebar nav { margin: 0; gap: 4px; align-items: flex-end; text-align: right; }
-  .sidebar nav button { font-size: 30px; letter-spacing: -.03em; text-align: right; }
+  .sidebar nav { margin: 0; gap: 2px; align-items: flex-end; text-align: right; }
+  .sidebar nav button { font-size: 14px; line-height: 1.25; letter-spacing: -.01em; padding: 5px 0; text-align: right; }
   .sidebar-search { margin-top: 20px; }
   .search-bar { width: 42px; height: 42px; }
   .search-icon-button { flex-basis: 40px; width: 40px; height: 40px; }

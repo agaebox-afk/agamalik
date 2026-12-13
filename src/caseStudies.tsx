@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { trackEvent } from './analytics'
 
 export const assetUrl = (path: string) => {
   if (path.startsWith('http://') || path.startsWith('https://')) return path
@@ -776,7 +777,16 @@ export function CaseStudyView({
     }
   }, [requestedAccordion])
 
-  const toggleSection = (id: string) => setOpenSection((current) => (current === id ? null : id))
+  const toggleSection = (id: string) =>
+    setOpenSection((current) => {
+      const next = current === id ? null : id
+      trackEvent('case_accordion_toggle', {
+        project_slug: slug,
+        accordion_id: id,
+        open: next === id,
+      })
+      return next
+    })
   const factsSearchId = `project:${slug}:facts`
 
   return (

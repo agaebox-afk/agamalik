@@ -1,5 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { trackEvent } from './analytics'
 import { ArrowUpRight, CaseStudyView, assetUrl, getCaseStudySpec } from './caseStudies'
+import { ProjectClientLogo } from './ClientLogos'
+import BeyondSkillsDeck from './BeyondSkillsDeck'
+import DotMascot from './DotMascot'
+import IntroChat from './IntroChat'
+import MascotLeapOverlay, { type MascotLeapFlight } from './MascotLeapOverlay'
+import MilestonesPath from './MilestonesPath'
+import ReferencesDeck from './ReferencesDeck'
 import { buildSearchIndex, type SearchMatch } from './search'
 import SidebarSearch from './SidebarSearch'
 
@@ -243,15 +251,32 @@ const beyondSkills = [
 
 const quotes: [string, string, string, string?][] = [
   [
+    `Aga, I have truly enjoyed working with you. You were a reliable partner and your professionalism and expertise helped us doing the great projects we did in the last couple of months. I love how you turned our insights into action with a series of very structured workshops. I saw how you iterated on what you have learned through this. You leave behind a very valuable tool and outcome for the teams you've worked with that will have ongoing impact. Your way of working is very transparent and structured. Every team you will work with in the future will highly benefit from it—so had we. It is sad that our collaboration is coming to an end. I am excited to see what you will be up to next.`,
+    'Rebecca Beranek',
+    'User Researcher @ Lufthansa Group Digital Hangar',
+  ],
+  [
+    `Aga to wyjątkowe połączenie głębokiego zrozumienia technologii z dużą wrażliwością i autentycznym skupieniem na użytkowniku. Ma imponującą, ekspercką wiedzę z zakresu badań UX, pracy z danymi i wykorzystania technologii AI w product designie, którą nieustannie rozwija i poszerza o kolejne obszary.\n\nAga to kobieta-zajawka, z ogromną ciekawością świata i potrzebą ciągłego rozwoju. Jeśli coś ją zainteresuje, nie poprzestaje na teorii - musi to zgłębić, przetestować i sprawdzić w praktyce. A później przekłada zdobytą wiedzę na konkretne usprawnienia i rozwiązania w codziennej pracy. Jest ambitna, otwarta na wyzwania i nie boi się podejmować odważnych decyzji.\n\nJedną z jej największych zalet jest wyjątkowa umiejętność budowania relacji. Z łatwością zjednuje sobie ludzi, dzięki czemu współtworzy zgrane, zaangażowane zespoły i potrafi swobodnie rozmawiać ze stakeholderami na każdym szczeblu organizacji.`,
+    'Aneta Węsławska',
+    'UX/UI Designer @ SYZYGY Warsaw',
+    'https://www.linkedin.com/in/aneta-w%C4%99s%C5%82awska/',
+  ],
+  [
+    `I had the privilege of working with Agnieszka, who stands out as one of the best, if not the best, UI/UX designers I’ve ever collaborated with. Her design expertise was truly remarkable, consistently delivering user experiences that were not only visually stunning but also highly functional and intuitive.\n\nAgnieszka’s exceptional communication skills made her an invaluable member of our team. She always fostered a collaborative, open atmosphere and wasn’t afraid to make tough decisions when needed, balancing user needs and project goals with confidence and precision.\n\nOne of Agnieszka’s greatest strengths was her empathy. She genuinely understood user perspectives and always went beyond relying on her own instincts by gathering, analyzing, and applying user insights. This ensured that her designs resonated well with the target audience and drove meaningful outcomes. On top of her professional excellence, Agnieszka was incredibly easy to like—her warm and approachable nature made working with her a genuine pleasure.\n\nI wholeheartedly recommend Agnieszka to any team in need of a top-tier UI/UX designer. She’s a true asset, combining creativity, strategic thinking, and a deep understanding of user needs to elevate every project she works on.`,
+    'Bartosz Olszewski',
+    'Senior iOS Developer',
+  ],
+  [
+    `Z Agnieszką miałyśmy okazję współpracować przy projekcie aplikacji mobilnej dla Lufthansa Group. Co więcej, to właśnie ona była moim Buddym, przeprowadzając mnie przez proces onboardingu – zarówno w nowej organizacji, jak i w samym projekcie. W obu tych rolach okazała się idealną osobą na odpowiednim miejscu.\n\nJej wiedza produktowa i techniczna w obszarze, którym się zajmowałyśmy, jest ogromna, a mimo to potrafiła w niezwykle przystępny sposób wprowadzić mnie w tematy. Wspólnie stworzyłyśmy świetnie zgrany duet rozwijający zarówno nowe funkcjonalności, jak i design system.\n\nAgnieszka to osoba, dla której nie ma rzeczy niemożliwych do opanowania. Jej nieustanna chęć rozwoju i ambicja pozytywnie napędzają cały zespół. Tę samą pasję widać u niej także poza pracą (to właśnie dzięki niej dowiedziałam się, czym jest hydroponika i jak nie zabić swoich roślin domowych 😉🥀). Każdemu, kto trafi z Agnieszką do wspólnego projektu, mogę tylko pogratulować – sukces macie gwarantowany.`,
+    'Weronika Jędrasik-Lasota',
+    'Design System Specialist @ Allegro · Senior UI · WCAG',
+    'https://www.linkedin.com/in/wero-lasota/',
+  ],
+  [
     `I had the great pleasure of working with Agnieszka on BIEK, an app developed for Biedronka. She is the kind of teammate who immediately elevates the quality of the entire project.\n\nHer exceptional initiative and strong sense of ownership stood out. Agnieszka never waited to be told what to do, she consistently went beyond her immediate responsibilities, proactively spotting opportunities for improvements, initiating meaningful discussions, teaming up to organize necessary workshops and proposing actionable, valuable solutions.\n\nAnother quality I particularly appreciated was her strong cross-disciplinary mindset and ability to connect the dots across Business, Product and Technology. She deeply understands the broader context of product development and consider different users' needs, then translates this into thoughtful, strategically sound and technically feasible design decisions.\n\nAs a technical contributor, I particularly appreciated the quality and thoughtfulness of the Design System Agnieszka co-authored for BIEK. It served as a rock-solid single source of truth, with carefully considered and thoroughly tested edge cases, as well as well-structured design data that made handoff and translation into code remarkably smooth. Her attention to detail and understanding of the mobile-specific guidelines made the collaboration between design and development genuinely effective.\n\nBeyond her craft, Agnieszka brought a benchmark level of professionalism, a collaborative mindset, and a genuine commitment to the quality of our work. I wholeheartedly recommend her to any ambitious team looking not only for a skilled design professional, but for someone who takes real initiative, thinks beyond her own discipline, and actively drives better products forward.`,
     'Michal Stawarz',
     'Engineering Manager @ Doktor.se',
     'https://www.linkedin.com/in/michal-stawarz/',
-  ],
-  [
-    `Aga, I have truly enjoyed working with you. You were a reliable partner and your professionalism and expertise helped us doing the great projects we did in the last couple of months. I love how you turned our insights into action with a series of very structured workshops. I saw how you iterated on what you have learned through this. You leave behind a very valuable tool and outcome for the teams you've worked with that will have ongoing impact. Your way of working is very transparent and structured. Every team you will work with in the future will highly benefit from it—so had we. It is sad that our collaboration is coming to an end. I am excited to see what you will be up to next.`,
-    'Rebecca Beranek',
-    'User Researcher @ Lufthansa Group Digital Hangar',
   ],
   [
     `Agnieszka, a talented UX designer at Lufthansa, collaborated closely with me on developing the best airline mobile app. Her exceptional talent lies in translating complex requirements into intuitive and visually appealing designs. Her meticulous attention to detail ensures every screen and interaction is polished and purposeful. Beyond design expertise, Agnieszka is an exceptional collaborator, always seeking developers’ input and providing valuable UX/UI advice. Her experience in various fields makes her an outstanding choice for both simple and complex projects. Agnieszka’s deep understanding of user needs and ability to combine them with platforms and project-specific requirements inspire our team to consistently strive for excellence. Her positive attitude, curiosity, and empathy for users and colleagues contribute to a positive and collaborative work environment. Agnieszka is a delightful individual to work with, and I wholeheartedly recommend her to any team seeking a talented and collaborative UX designer.`,
@@ -273,11 +298,6 @@ const quotes: [string, string, string, string?][] = [
     'Kamil Radzimowski',
     'Software Engineer, Turnitin',
   ],
-  [
-    `I had the privilege of working with Agnieszka, who stands out as one of the best, if not the best, UI/UX designers I’ve ever collaborated with. Her design expertise was truly remarkable, consistently delivering user experiences that were not only visually stunning but also highly functional and intuitive.\n\nAgnieszka’s exceptional communication skills made her an invaluable member of our team. She always fostered a collaborative, open atmosphere and wasn’t afraid to make tough decisions when needed, balancing user needs and project goals with confidence and precision.\n\nOne of Agnieszka’s greatest strengths was her empathy. She genuinely understood user perspectives and always went beyond relying on her own instincts by gathering, analyzing, and applying user insights. This ensured that her designs resonated well with the target audience and drove meaningful outcomes. On top of her professional excellence, Agnieszka was incredibly easy to like—her warm and approachable nature made working with her a genuine pleasure.\n\nI wholeheartedly recommend Agnieszka to any team in need of a top-tier UI/UX designer. She’s a true asset, combining creativity, strategic thinking, and a deep understanding of user needs to elevate every project she works on.`,
-    'Bartosz Olszewski',
-    'Senior iOS Developer',
-  ],
 ]
 
 type ThemeId = 'reading-at-night' | 'just-white'
@@ -286,6 +306,7 @@ interface ThemeOption {
   id: ThemeId
   name: string
   bg: string
+  card: string
   text: string
   textSecondary: string
   border: string
@@ -299,6 +320,7 @@ const themeOptions: ThemeOption[] = [
     id: 'reading-at-night',
     name: 'Reading at night',
     bg: '#141312',
+    card: '#1E1C1A',
     text: '#EAE4D9',
     textSecondary: '#8F897E',
     border: '#262421',
@@ -308,12 +330,13 @@ const themeOptions: ThemeOption[] = [
   },
   {
     id: 'just-white',
-    name: 'Just white',
-    bg: '#FFFFFF',
+    name: 'Warm grey',
+    bg: '#F3F3F1',
+    card: '#FFFFFF',
     text: '#141414',
-    textSecondary: '#71717A',
-    border: '#E8E8EC',
-    surface: '#F5F5F7',
+    textSecondary: '#6E6E73',
+    border: '#DFDFDB',
+    surface: '#E9E9E5',
     accent: '#E6552F',
     isLight: true,
   },
@@ -348,124 +371,28 @@ function ThemeControl({ value, onChange }: { value: ThemeId; onChange: (id: Them
   )
 }
 
-function ReferenceCard({
-  quote,
-  name,
-  title,
-  url,
-  expandNonce,
-  highlighted,
-}: {
-  quote: string
-  name: string
-  title: string
-  url?: string
-  expandNonce?: number
-  highlighted?: boolean
-}) {
-  const [expanded, setExpanded] = useState(false)
-  const [textHeight, setTextHeight] = useState<string>('6.1em')
-  const textRef = useRef<HTMLParagraphElement>(null)
-  const lastNonceRef = useRef<number | undefined>(undefined)
+function computeSafeSectionMascotPresent(
+  el: HTMLElement | null,
+  current: boolean,
+  vh: number,
+  isMobile: boolean,
+): boolean {
+  if (!el) return current
+  const rect = el.getBoundingClientRect()
+  const topHide = isMobile ? 64 : 16
+  const topEnter = isMobile ? 70 : 28
+  const bottomHide = vh - 12
+  const bottomEnter = vh - 36
 
-  useEffect(() => {
-    if (expandNonce && expandNonce !== lastNonceRef.current) {
-      lastNonceRef.current = expandNonce
-      setExpanded(true)
-    }
-  }, [expandNonce])
-
-  useEffect(() => {
-    const text = textRef.current
-    if (!text) return
-
-    const updateHeight = () => {
-      const lineHeight = Number.parseFloat(getComputedStyle(text).lineHeight)
-      const target = expanded ? text.scrollHeight : lineHeight * 5
-      setTextHeight(`${target}px`)
-    }
-
-    const frame = requestAnimationFrame(updateHeight)
-    const resizeObserver = new ResizeObserver(updateHeight)
-    resizeObserver.observe(text)
-    return () => {
-      cancelAnimationFrame(frame)
-      resizeObserver.disconnect()
-    }
-  }, [expanded])
-
-  return (
-    <blockquote
-      className={`quote ${highlighted ? 'search-target-flash' : ''}`}
-      data-search-id={`reference:${name}`}
-    >
-      <p ref={textRef} style={{ maxHeight: textHeight }}>“{quote}”</p>
-      <button className="quote-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? 'Show less' : 'Read more'}
-      </button>
-      <footer>
-        {url ? (
-          <a className="quote-author" href={url} target="_blank" rel="noreferrer">
-            {name}<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
-          </a>
-        ) : (
-          <span className="quote-author">{name}</span>
-        )}
-        <span>{title}</span>
-      </footer>
-    </blockquote>
-  )
-}
-
-function VideoPanel() {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(true)
-
-  const togglePlayback = async () => {
-    const video = videoRef.current
-    if (!video) return
-    if (video.paused) await video.play()
-    else video.pause()
-  }
-
-  return (
-    <div className="video-module">
-      <video
-        ref={videoRef}
-        muted={muted}
-        playsInline
-        preload="metadata"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onTimeUpdate={(event) => {
-          if (event.currentTarget.currentTime >= 3) event.currentTarget.currentTime = 0
-        }}
-        aria-label="Three-second black and white sample video"
-      >
-        <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" />
-      </video>
-      <div className="video-controls">
-        <button type="button" onClick={togglePlayback}>
-          <span className={`control-icon ${playing ? 'pause' : 'play'}`} aria-hidden="true" />
-          {playing ? 'Pause' : 'Play'}
-        </button>
-        <button type="button" onClick={() => setMuted(!muted)}>
-          <svg className="speaker-icon" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M2.5 7h3L9 4v10l-3.5-3h-3z" />
-            {!muted && <path d="M11.5 6.2c1.5 1.5 1.5 4.1 0 5.6M13.7 4c2.8 2.8 2.8 7.2 0 10" />}
-            {muted && <path d="m12 7 4 4m0-4-4 4" />}
-          </svg>
-          {muted ? 'Unmute' : 'Mute'}
-        </button>
-      </div>
-    </div>
-  )
+  if (rect.top <= topHide || rect.bottom >= bottomHide) return false
+  if (rect.top >= topEnter && rect.bottom <= bottomEnter) return true
+  return current
 }
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true)
-  const [audience, setAudience] = useState('For everyone')
+  const [audience, setAudience] = useState<string | null>(null)
+  const [introInstantNonce, setIntroInstantNonce] = useState(0)
   const [active, setActive] = useState('intro')
   const [menuOpen, setMenuOpen] = useState(false)
   const [expandedMilestone, setExpandedMilestone] = useState<number | null>(null)
@@ -478,9 +405,26 @@ export default function App() {
   const [requestedReference, setRequestedReference] = useState<{ name: string; nonce: number } | null>(null)
   const [highlightedSearchId, setHighlightedSearchId] = useState<string | null>(null)
   const [pendingScrollTarget, setPendingScrollTarget] = useState<{ searchId: string; isAccordion: boolean; nonce: number } | null>(null)
-  const audienceRowRef = useRef<HTMLDivElement>(null)
-  const audienceButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const [indicatorPosition, setIndicatorPosition] = useState<{ left: number; top: number } | null>(null)
+  const [introMascotPresent, setIntroMascotPresent] = useState(true)
+  const [introMascotIsBelow, setIntroMascotIsBelow] = useState(false)
+  const [workMascotPresent, setWorkMascotPresent] = useState(false)
+  const [contactMascotPresent, setContactMascotPresent] = useState(false)
+  const [leapFlight, setLeapFlight] = useState<MascotLeapFlight | null>(null)
+  const [cvPreviewOpen, setCvPreviewOpen] = useState(false)
+  const workSectionRef = useRef<HTMLElement>(null)
+  const contactSectionRef = useRef<HTMLElement>(null)
+  const introMascotRef = useRef<HTMLDivElement>(null)
+  const workMascotRef = useRef<HTMLDivElement>(null)
+  const contactMascotRef = useRef<HTMLDivElement>(null)
+  const introMascotIsBelowRef = useRef(introMascotIsBelow)
+  introMascotIsBelowRef.current = introMascotIsBelow
+  const introPresentRef = useRef(true)
+  const workPresentRef = useRef(false)
+  const leapIdRef = useRef(0)
+
+  const handleLeapComplete = useCallback((flightId: number) => {
+    setLeapFlight((current) => (current?.id === flightId ? null : current))
+  }, [])
   const palette = useMemo(() => themeOptions.find((option) => option.id === themeId) ?? themeOptions[1], [themeId])
   const searchEntries = useMemo(
     () =>
@@ -494,10 +438,10 @@ export default function App() {
         milestones,
         quotes,
         contact: {
-          availability: 'Open to new opportunities',
+          availability: 'Employed, eyes open to the market',
           email: 'agnieszka.w.malik@gmail.com',
           note: "I love working with the team offline, but I'm also available for remote-friendly work.",
-          actions: ['LinkedIn', 'Download CV'],
+          actions: ['CV preview', 'Download CV', 'LinkedIn'],
         },
       }),
     [],
@@ -530,24 +474,6 @@ export default function App() {
     document.body.style.backgroundColor = palette.bg
   }, [palette.bg])
 
-  useLayoutEffect(() => {
-    const row = audienceRowRef.current
-    const button = audienceButtonRefs.current[audience]
-    if (!row || !button) return
-
-    const positionIndicator = () => {
-      setIndicatorPosition({
-        left: button.offsetLeft + button.offsetWidth / 2,
-        top: button.offsetTop - 9,
-      })
-    }
-
-    positionIndicator()
-    const resizeObserver = new ResizeObserver(positionIndicator)
-    resizeObserver.observe(row)
-    return () => resizeObserver.disconnect()
-  }, [audience, activeProject])
-
   useEffect(() => {
     const syncProjectRoute = () => {
       setActiveProject(workProjects.find((project) => window.location.pathname.endsWith(`/work/${project.slug}`) || (project.slug === 'biek-biedronka' && window.location.pathname.endsWith('/work/retail-speed-logistics'))) ?? null)
@@ -570,9 +496,147 @@ export default function App() {
     return () => { revealObserver.disconnect(); sectionObserver.disconnect() }
   }, [activeProject])
 
+  useEffect(() => {
+    if (activeProject) {
+      setLeapFlight(null)
+      return
+    }
+    let rafId = 0
+
+    const evaluateMascots = () => {
+      rafId = 0
+      const vh = window.innerHeight || 800
+      const isMobile = window.innerWidth <= 800
+      const topHide = isMobile ? 64 : 16
+      const topEnter = isMobile ? 70 : 28
+      const workEl = workSectionRef.current
+      const introAnchorRect = introMascotRef.current?.getBoundingClientRect()
+      const workMascotRect = workMascotRef.current?.getBoundingClientRect()
+      const workTop = workEl ? workEl.getBoundingClientRect().top : vh
+      const atTop = window.scrollY <= 24
+
+      const prevIntro = introPresentRef.current
+      const prevWork = workPresentRef.current
+      let nextIntro = prevIntro
+      let nextWork = prevWork
+
+      if (introMascotIsBelowRef.current) {
+        const workSafeVisible = Boolean(
+          workMascotRect &&
+            workMascotRect.top >= topEnter &&
+            workMascotRect.bottom <= vh - 24,
+        )
+        const workOffTop = Boolean(workMascotRect && workMascotRect.top <= topHide)
+        const introOffTop = Boolean(introAnchorRect && introAnchorRect.top <= topHide)
+
+        if (workSafeVisible && !atTop) {
+          nextIntro = false
+          nextWork = true
+        } else if (workOffTop) {
+          nextIntro = false
+          nextWork = false
+        } else if (!workMascotRect || workMascotRect.bottom >= vh - 12 || atTop) {
+          nextWork = false
+          if (atTop) {
+            nextIntro = true
+          } else if (introAnchorRect) {
+            if (introOffTop || introAnchorRect.bottom >= vh - 12) nextIntro = false
+            else if (introAnchorRect.top >= topEnter && introAnchorRect.bottom <= vh - 36) nextIntro = true
+          }
+        }
+
+        if (prevIntro && !nextIntro && !prevWork && nextWork) {
+          const fromBtn = introMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
+          const toBtn = workMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
+          if (
+            fromBtn &&
+            toBtn &&
+            introAnchorRect &&
+            introAnchorRect.bottom >= -120 &&
+            workMascotRect &&
+            workMascotRect.top <= vh + 120
+          ) {
+            const flightId = ++leapIdRef.current
+            setLeapFlight({ id: flightId, direction: 'to-work', fromEl: fromBtn, toEl: toBtn })
+          }
+        } else if (!prevIntro && nextIntro && prevWork && !nextWork) {
+          const fromBtn = workMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
+          const toBtn = introMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
+          if (
+            fromBtn &&
+            toBtn &&
+            workMascotRect &&
+            workMascotRect.top <= vh + 120 &&
+            introAnchorRect &&
+            introAnchorRect.bottom >= -120
+          ) {
+            const flightId = ++leapIdRef.current
+            setLeapFlight({ id: flightId, direction: 'to-intro', fromEl: fromBtn, toEl: toBtn })
+          }
+        }
+      } else {
+        if (workEl || introAnchorRect) {
+          if (atTop) {
+            nextIntro = true
+          } else if ((introAnchorRect && introAnchorRect.top <= topHide) || workTop <= vh * 0.88) {
+            nextIntro = false
+          } else if ((!introAnchorRect || introAnchorRect.top >= topEnter) && workTop >= vh * 0.93) {
+            nextIntro = true
+          }
+        }
+
+        if (atTop || workTop > vh * 0.9) {
+          nextWork = false
+        } else {
+          nextWork = computeSafeSectionMascotPresent(workMascotRef.current, prevWork, vh, isMobile)
+        }
+      }
+
+      introPresentRef.current = nextIntro
+      workPresentRef.current = nextWork
+      setIntroMascotPresent(nextIntro)
+      setWorkMascotPresent(nextWork)
+      setContactMascotPresent((current) =>
+        computeSafeSectionMascotPresent(contactMascotRef.current, current, vh, isMobile),
+      )
+    }
+
+    const handleScroll = () => {
+      if (rafId !== 0) return
+      rafId = window.requestAnimationFrame(evaluateMascots)
+    }
+
+    evaluateMascots()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll, { passive: true })
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
+  }, [activeProject])
+
+  useEffect(() => {
+    if (!cvPreviewOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        trackEvent('cv_preview_close', { source: 'escape' })
+        setCvPreviewOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [cvPreviewOpen])
+
   const openProject = (project: WorkProject, options?: { skipLoader?: boolean }) => {
     const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
     window.history.pushState({}, '', `${basePath}/work/${project.slug}`)
+    trackEvent('project_open', { project_slug: project.slug, project_title: project.title })
     setActiveProject(project)
     setMenuOpen(false)
     if (!options?.skipLoader) {
@@ -649,6 +713,7 @@ export default function App() {
 
     if (target.audience) {
       setAudience(target.audience)
+      setIntroInstantNonce(nonce)
     }
     if (target.milestoneIndex !== undefined) {
       setExpandedMilestone(target.milestoneIndex)
@@ -665,11 +730,11 @@ export default function App() {
   }
 
   const goTo = (id: string) => {
+    trackEvent('nav_section_click', { section_id: id })
     if (id === 'intro') {
       if (activeProject) {
         const basePath = import.meta.env.BASE_URL || '/'
         window.history.pushState({}, '', basePath)
-        setAudience('For everyone')
         setActiveProject(null)
       }
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -679,21 +744,30 @@ export default function App() {
     setMenuOpen(false)
   }
 
-  const nextProject = activeProject
-    ? workProjects[(workProjects.findIndex((project) => project.slug === activeProject.slug) + 1) % workProjects.length]
-    : null
+  const activeProjectIndex = activeProject
+    ? workProjects.findIndex((project) => project.slug === activeProject.slug)
+    : -1
+  const prevProject = activeProjectIndex > 0 ? workProjects[activeProjectIndex - 1] : null
+  const nextProject =
+    activeProjectIndex >= 0
+      ? workProjects[(activeProjectIndex + 1) % workProjects.length]
+      : null
 
   return (
     <div
       className="site"
       style={{
         '--bg': palette.bg,
+        '--card': palette.card,
         '--text': palette.text,
         '--text-secondary': palette.textSecondary,
         '--muted': palette.textSecondary,
         '--border': palette.border,
         '--surface': palette.surface,
         '--accent': palette.accent,
+        '--logo-ink': palette.isLight ? '#000000' : palette.text,
+        '--logo-img-filter': palette.isLight ? 'none' : 'invert(1) opacity(0.92)',
+        '--logo-blend': palette.isLight ? 'multiply' : 'normal',
       } as React.CSSProperties}
     >
       {isLoading && (
@@ -720,7 +794,17 @@ export default function App() {
             : sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
         </nav>
         <SidebarSearch entries={searchEntries} onSelectMatch={handleSelectSearchMatch} />
-        <ThemeControl value={themeId} onChange={setThemeId} />
+        <ThemeControl
+          value={themeId}
+          onChange={(nextId) => {
+            const nextTheme = themeOptions.find((option) => option.id === nextId)
+            trackEvent('theme_change', {
+              theme_id: nextId,
+              theme_label: nextTheme?.name ?? nextId,
+            })
+            setThemeId(nextId)
+          }}
+        />
       </aside>
 
       <main className={activeProject ? 'project-main' : ''}>
@@ -772,53 +856,76 @@ export default function App() {
                 </>
               )
             })()}
-            {nextProject && (
-              <div className="project-next">
-                <a href={`/work/${nextProject.slug}`} aria-label={`Next project: ${nextProject.title}`} onClick={(event) => { event.preventDefault(); openProject(nextProject) }}>
-                  Next project <span aria-hidden="true">→</span>
-                </a>
+            <nav className="project-next" aria-label="Project navigation">
+              <button type="button" className="project-nav-item back-to-main" onClick={() => goTo('intro')}>
+                <span aria-hidden="true">←</span> Back to main page
+              </button>
+              <div className="project-next-group">
+                {prevProject && (
+                  <a
+                    className="project-nav-item"
+                    href={`/work/${prevProject.slug}`}
+                    aria-label={`Previous project: ${prevProject.title}`}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      openProject(prevProject)
+                    }}
+                  >
+                    <span aria-hidden="true">←</span> Previous project
+                  </a>
+                )}
+                {nextProject && (
+                  <a
+                    className="project-nav-item"
+                    href={`/work/${nextProject.slug}`}
+                    aria-label={`Next project: ${nextProject.title}`}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      openProject(nextProject)
+                    }}
+                  >
+                    Next project <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </div>
-            )}
+            </nav>
           </section>
         ) : (
         <>
         <section id="intro" className="intro reveal">
           <h1 className="sr-only">Agnieszka Malik (Aga Malik) — Senior Product Designer Portfolio</h1>
-          <div className="intro-audience" ref={audienceRowRef} role="group" aria-label="Wybierz odbiorcę">
-            {audiences.map((item) => (
-              <button
-                key={item}
-                ref={(node) => { audienceButtonRefs.current[item] = node }}
-                className={audience === item ? 'active' : ''}
-                aria-pressed={audience === item}
-                onClick={() => setAudience(item)}
-              >
-                {item}
-                {item === 'Video' && <span className="video-option-icon" aria-hidden="true" />}
-              </button>
-            ))}
-            {indicatorPosition && (
-              <span
-                className="audience-indicator"
-                style={{ left: indicatorPosition.left, top: indicatorPosition.top }}
-                aria-hidden="true"
-              >
-                <span className="audience-indicator-dot" key={audience} />
-              </span>
-            )}
-          </div>
-          <div
-            className={`audience-copy ${highlightedSearchId === `intro:${audience}` ? 'search-target-flash' : ''}`}
-            key={audience}
-            data-search-id={`intro:${audience}`}
-          >
-            {audienceCopy[audience].map((p, i) => <p key={i}>{p}</p>)}
-            {audience === 'Video' && <VideoPanel />}
-          </div>
+          <IntroChat
+            audiences={audiences}
+            audienceCopy={audienceCopy}
+            selectedAudience={audience}
+            onSelectAudience={setAudience}
+            instantRevealNonce={introInstantNonce}
+            highlightedSearchId={highlightedSearchId}
+            searchEntries={searchEntries}
+            isMascotPresent={introMascotPresent}
+            mascotAnchorRef={introMascotRef}
+            mascotMotionStyleOverride={leapFlight ? 'leap-bridge' : null}
+            suppressMascotDot={Boolean(leapFlight)}
+            onMascotBelowChange={setIntroMascotIsBelow}
+          />
         </section>
 
-        <section id="work" className="reveal">
-          <h2 className="section-title beyond-title"><span className="beyond-title-word">Recent</span> projects</h2>
+        <section id="work" ref={workSectionRef} className="reveal">
+          <h2 className="sr-only">Recent projects</h2>
+          <div ref={workMascotRef} className="section-mascot-wrap work-mascot-wrap">
+            <DotMascot
+              mood="work"
+              motionStyle={leapFlight ? 'leap-bridge' : (introMascotIsBelow ? 'jump-land' : 'slide')}
+              suppressDot={Boolean(leapFlight)}
+              isBelow={false}
+              isPresent={workMascotPresent}
+              onScrollDown={() => {
+                workSectionRef.current
+                  ?.querySelector('.work-list')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }}
+            />
+          </div>
           <div className="work-list">
             {workProjects.map((project) => (
               <article
@@ -827,9 +934,9 @@ export default function App() {
                 data-search-id={`work:${project.slug}`}
               >
                 <button className="work-row work-showcase-item work-project-link" type="button" onClick={() => openProject(project)}>
-                  <figure className="work-project-thumb" aria-hidden="true">
-                    <img src={project.image} alt="" loading="lazy" />
-                  </figure>
+                  <div className="work-project-client">
+                    <ProjectClientLogo slug={project.slug} undisclosed={project.undisclosed} />
+                  </div>
                   <div className="work-project-title-column">
                     <div className="work-project-meta ui-label">
                       <span>{project.year}</span>
@@ -855,121 +962,102 @@ export default function App() {
           >
             <strong>My superpower?</strong> I take responsibility for the entire process. I am not afraid to lead projects or facilitate workshops, and I enjoy doing so in engaging, unconventional ways that deliver better results.
           </p>
-          <div className="beyond-skills">
-            {beyondSkills.map((skill, index) => (
-              <article
-                className={`beyond-skill ${highlightedSearchId === `beyond:${index}` ? 'search-target-flash' : ''}`}
-                key={skill.title}
-                data-search-id={`beyond:${index}`}
-              >
-                <div className="beyond-skill-heading">
-                  <span className="ui-label">0{index + 1}</span>
-                  <h3>{skill.title}</h3>
-                </div>
-                <div className="beyond-skill-body">
-                  <p className="beyond-summary">{skill.summary}</p>
-                  {skill.details.length > 0 && (
-                    <div className="beyond-details">
-                      {skill.details.map((detail) => <p key={detail}>{detail}</p>)}
-                    </div>
-                  )}
-                  {skill.links.length > 0 && (
-                    <div className="beyond-links">
-                      {skill.links.map((link) => (
-                        <a
-                          href={link.href}
-                          key={link.label}
-                          onClick={(event) => {
-                            const project = workProjects.find((item) => link.href.endsWith(`/work/${item.slug}`) || (item.slug === 'biek-biedronka' && link.href.endsWith('/work/retail-speed-logistics')))
-                            if (project) {
-                              event.preventDefault()
-                              openProject(project)
-                            }
-                          }}
-                          target={link.href.startsWith('http') ? '_blank' : undefined}
-                          rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-                        >
-                          {link.label}<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+          <BeyondSkillsDeck
+            skills={beyondSkills}
+            highlightedSearchId={highlightedSearchId}
+            onOpenProjectHref={(href) => {
+              const project = workProjects.find(
+                (item) =>
+                  href.endsWith(`/work/${item.slug}`) ||
+                  (item.slug === 'biek-biedronka' && href.endsWith('/work/retail-speed-logistics')),
+              )
+              if (project) {
+                openProject(project)
+                return true
+              }
+              return false
+            }}
+          />
         </section>
 
         <section id="background" className="reveal">
-          <div className="background-heading">
-            <h2>Lifetime milestones</h2>
-          </div>
-          <div className="milestone-list">
-            {milestones.map((milestone, index) => {
-              const isOpen = expandedMilestone === index
-              return (
-                <article
-                  className={`milestone ${isOpen ? 'open' : ''} ${highlightedSearchId === `milestone:${index}` ? 'search-target-flash' : ''}`}
-                  key={milestone.years}
-                  data-search-id={`milestone:${index}`}
-                >
-                  <button
-                    className="milestone-trigger"
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setExpandedMilestone(isOpen ? null : index)}
-                  >
-                    <span className="milestone-years">{milestone.years}</span>
-                    <span className="milestone-title">{milestone.title}</span>
-                    <span className="milestone-symbol" aria-hidden="true" />
-                  </button>
-                  <div className="milestone-content">
-                    <ul>
-                      {milestone.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}
-                    </ul>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
+          <MilestonesPath
+            milestones={milestones}
+            requestedMilestoneIndex={expandedMilestone}
+            highlightedSearchId={highlightedSearchId}
+          />
         </section>
 
         <section id="references" className="reveal">
-          <h2 className="section-title">References</h2>
-          <div className="quote-grid">
-            {quotes.map(([quote, name, title, url]) => (
-              <ReferenceCard
-                key={name}
-                quote={quote}
-                name={name}
-                title={title}
-                url={url}
-                expandNonce={requestedReference?.name === name ? requestedReference.nonce : undefined}
-                highlighted={highlightedSearchId === `reference:${name}`}
-              />
-            ))}
-          </div>
+          <ReferencesDeck
+            quotes={quotes}
+            requestedReference={requestedReference}
+            highlightedSearchId={highlightedSearchId}
+          />
         </section>
 
         <section
           id="contact"
+          ref={contactSectionRef}
           className={`contact reveal ${highlightedSearchId === 'contact:main' ? 'search-target-flash' : ''}`}
           data-search-id="contact:main"
         >
+          <div ref={contactMascotRef} className="section-mascot-wrap">
+            <DotMascot
+              mood="contact"
+              isBelow={false}
+              isPresent={contactMascotPresent}
+              onScrollDown={() => {
+                contactSectionRef.current
+                  ?.querySelector('.contact-grid')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+              }}
+            />
+          </div>
           <div className="contact-grid">
             <div>
-              <p className="availability"><span aria-hidden="true" />Open to new opportunities</p>
-              <a className="big-link" href="mailto:agnieszka.w.malik@gmail.com">agnieszka.w.malik@gmail.com</a>
+              <p className="availability"><span aria-hidden="true" />Employed, eyes open to the market</p>
+              <a
+                className="big-link"
+                href="mailto:agnieszka.w.malik@gmail.com"
+                onClick={() => trackEvent('contact_link_click', { target: 'email' })}
+              >
+                agnieszka.w.malik@gmail.com
+              </a>
               <p className="remote-note">I love working with the team offline, but I'm also available for remote-friendly work.</p>
               <div className="contact-actions">
-                <a className="social-link" href="https://www.linkedin.com/in/agnieszka-malik/" target="_blank" rel="noreferrer">LinkedIn<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span></a>
-                <a className="cv-link" href={assetUrl('/agnieszka-malik-cv.pdf')} download="agnieszka-malik-cv.pdf">Download CV ↓</a>
+                <button
+                  type="button"
+                  className="cv-preview-btn"
+                  onClick={() => {
+                    trackEvent('cv_preview_open', { source: 'contact' })
+                    setCvPreviewOpen(true)
+                  }}
+                >
+                  CV preview
+                </button>
+                <a
+                  className="cv-link"
+                  href={assetUrl('/agnieszka-malik-cv.pdf')}
+                  download="agnieszka-malik-cv.pdf"
+                  onClick={() => trackEvent('cv_download', { source: 'contact' })}
+                >
+                  Download CV ↓
+                </a>
+                <a
+                  className="social-link"
+                  href="https://www.linkedin.com/in/agnieszka-malik/"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => trackEvent('contact_link_click', { target: 'linkedin' })}
+                >
+                  LinkedIn<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
+                </a>
               </div>
             </div>
             <figure>
               <img
-                className={palette.isLight ? 'theme-tinted' : ''}
-                src={assetUrl('/aga-malik-contact-portrait.png')}
+                src={assetUrl('/aga-malik-contact-portrait.jpg')}
                 alt="Aga Malik"
               />
             </figure>
@@ -978,6 +1066,68 @@ export default function App() {
         </>
         )}
       </main>
+
+      {cvPreviewOpen && (
+        <div
+          className="cv-preview-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              trackEvent('cv_preview_close', { source: 'backdrop' })
+              setCvPreviewOpen(false)
+            }
+          }}
+        >
+          <div
+            className="cv-preview-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Agnieszka Malik — CV Preview"
+          >
+            <div className="cv-preview-header">
+              <span className="cv-preview-title ui-label">Agnieszka Malik — CV</span>
+              <div className="cv-preview-tools">
+                <a
+                  className="cv-preview-tool"
+                  href={assetUrl('/agnieszka-malik-cv.pdf')}
+                  download="agnieszka-malik-cv.pdf"
+                  onClick={() => trackEvent('cv_download', { source: 'cv_preview_modal' })}
+                >
+                  Download CV ↓
+                </a>
+                <a
+                  className="cv-preview-tool"
+                  href={assetUrl('/agnieszka-malik-cv.pdf')}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => trackEvent('contact_link_click', { target: 'cv_open_tab' })}
+                >
+                  Open in tab<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
+                </a>
+                <button
+                  type="button"
+                  className="cv-preview-close"
+                  aria-label="Close CV preview"
+                  onClick={() => {
+                    trackEvent('cv_preview_close', { source: 'button' })
+                    setCvPreviewOpen(false)
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <div className="cv-preview-body">
+              <img
+                className="cv-preview-image"
+                src={assetUrl('/agnieszka-malik-cv-preview.png')}
+                alt="Agnieszka Malik CV"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+      <MascotLeapOverlay flight={leapFlight} onComplete={handleLeapComplete} />
     </div>
   )
 }

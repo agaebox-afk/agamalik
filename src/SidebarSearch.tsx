@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { trackEvent } from './analytics'
 import { highlightSegments, searchPortfolio, type SearchEntry, type SearchMatch } from './search'
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
@@ -74,6 +75,7 @@ export default function SidebarSearch({
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        trackEvent('search_open', { trigger: 'shortcut_cmd_k' })
         setOpen(true)
         setDropdownOpen(true)
         requestAnimationFrame(() => inputRef.current?.focus())
@@ -82,6 +84,7 @@ export default function SidebarSearch({
 
       if (event.key === '/' && !isEditable) {
         event.preventDefault()
+        trackEvent('search_open', { trigger: 'shortcut_slash' })
         setOpen(true)
         setDropdownOpen(true)
         requestAnimationFrame(() => inputRef.current?.focus())
@@ -93,6 +96,7 @@ export default function SidebarSearch({
   }, [])
 
   const openSearch = () => {
+    if (!open) trackEvent('search_open', { trigger: 'button' })
     setOpen(true)
     setDropdownOpen(true)
     inputRef.current?.focus()
@@ -110,6 +114,11 @@ export default function SidebarSearch({
   }
 
   const selectResult = (match: SearchMatch) => {
+    trackEvent('search_result_select', {
+      result_id: match.entry.id,
+      result_type: match.entry.target.type,
+      query_length: trimmedQuery.length,
+    })
     setDropdownOpen(false)
     onSelectMatch(match)
   }

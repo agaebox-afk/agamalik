@@ -318,7 +318,7 @@ export default function IntroChat({
   } else if (remaining === 0) {
     limitNote = (
       <>
-        Question limit reached (5/5 for this visit) — your 5 questions reset automatically when you open a new browser tab or session. This chat is a quick intro—explore the case studies below or write to{' '}
+        Question limit reached (5/5 for this visit). This chat is a quick intro—explore the case studies below or write to{' '}
         <a href="mailto:agnieszka.w.malik@gmail.com">agnieszka.w.malik@gmail.com</a>.
       </>
     )
@@ -333,10 +333,12 @@ export default function IntroChat({
 
   return (
     <div ref={chatRef} className="intro-stage mascot-above">
-      <div
-        className={`intro-chat ${isHighlighted ? 'search-target-flash' : ''}`}
-        data-search-id={searchId}
-      >
+      <div className="intro-chat-shell">
+        <div className="intro-chat-glow" aria-hidden="true" />
+        <div
+          className={`intro-chat ${isHighlighted ? 'search-target-flash' : ''}`}
+          data-search-id={searchId}
+        >
       <div
         ref={bodyRef}
         className={`intro-chat-body ${qaItems.length > 0 ? 'has-qa' : ''}`}
@@ -563,6 +565,7 @@ export default function IntroChat({
             {limitNote}
           </p>
         )}
+      </div>
       </div>
       </div>
 

@@ -486,8 +486,6 @@ export default function DotMascot({
                   <>
                     <path d="M 13.2 22.8 Q 16.4 16.8 19.6 22.8" className="intro-mascot-stroke" />
                     <path d="M 24.4 22.8 Q 27.6 16.8 30.8 22.8" className="intro-mascot-stroke" />
-                    <circle cx="11.5" cy="25.5" r="1.8" className="intro-mascot-accent-spark" />
-                    <circle cx="32.5" cy="25.5" r="1.8" className="intro-mascot-accent-spark" />
                   </>
                 ) : effectiveMood === 'happy' ? (
                   <>

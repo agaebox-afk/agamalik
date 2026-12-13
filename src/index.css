@@ -407,7 +407,7 @@ section { min-height: 70vh; padding: 80px 0 180px; scroll-margin-top: 20px; }
 .work-project-link h3 { margin: 0; font-size: clamp(18px, 1.48vw, 22px); line-height: 1.18; letter-spacing: -.025em; font-weight: 500; opacity: 1; }
 .work-project-link h3 span { display: inline-block; margin-left: 0.18em; vertical-align: 0.08em; transition: transform .2s ease; }
 .work-project-link h3 span svg { display: inline-block; width: 0.58em; height: 0.58em; vertical-align: middle; }
-.work-project-link:hover h3 span, .work-project-link:focus-visible h3 span { transform: translate(4px, -4px); color: var(--accent); }
+.work-project-link:hover h3 span, .work-project-link:focus-visible h3 span { transform: translate(4px, -4px); }
 .link-arrow { display: inline-block; margin-left: 0.22em; vertical-align: 0.04em; transition: transform .2s ease; }
 .link-arrow svg { display: inline-block; width: 0.72em; height: 0.72em; vertical-align: middle; }
 a:hover .link-arrow { transform: translate(2px, -2px); }

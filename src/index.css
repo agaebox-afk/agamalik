@@ -102,11 +102,26 @@ section { min-height: 70vh; padding: 80px 0 180px; scroll-margin-top: 20px; }
 .intro { padding-top: 0; padding-bottom: clamp(12px, 1.5vh, 20px); min-height: calc(100vh - var(--intro-top) - 24px); display: flex; flex-direction: column; justify-content: flex-start; }
 .intro-stage { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; }
 .intro-chat-shell { order: 2; position: relative; width: 100%; isolation: isolate; }
-.intro-chat-glow { position: absolute; inset: -3px; z-index: 0; pointer-events: none; border-radius: 25px; background: radial-gradient(46% 52% at 16% 6%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 72%), radial-gradient(44% 58% at 96% 38%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 72%), radial-gradient(50% 54% at 72% 96%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 72%), radial-gradient(42% 54% at 4% 68%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 72%), color-mix(in srgb, var(--accent) 12%, transparent); filter: blur(7px); animation: introGlowDrift 10s ease-in-out infinite; will-change: transform, opacity; }
-@keyframes introGlowDrift {
-  0%, 100% { transform: translate3d(-2.5px, -1.5px, 0) scale(0.997); opacity: calc(var(--glow-opacity, 0.7) * 0.78); }
-  33% { transform: translate3d(2.5px, -1px, 0) scale(1.003); opacity: var(--glow-opacity, 0.7); }
-  66% { transform: translate3d(1px, 2px, 0) scale(1.001); opacity: calc(var(--glow-opacity, 0.7) * 0.88); }
+@property --glow-angle-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 25deg;
+}
+@property --glow-angle-b {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 195deg;
+}
+.intro-chat-glow { position: absolute; inset: -2.5px; z-index: 0; pointer-events: none; border-radius: 24.5px; opacity: var(--glow-opacity, 0.85); background: conic-gradient(from var(--glow-angle-a) at 50% 50%, color-mix(in srgb, var(--accent) 46%, transparent) 0deg, color-mix(in srgb, var(--accent) 18%, transparent) 64deg, transparent 104deg, transparent 122deg, color-mix(in srgb, var(--accent) 48%, transparent) 168deg, color-mix(in srgb, var(--accent) 24%, transparent) 244deg, color-mix(in srgb, var(--accent) 44%, transparent) 308deg, color-mix(in srgb, var(--accent) 46%, transparent) 360deg), conic-gradient(from var(--glow-angle-b) at 47% 52%, color-mix(in srgb, var(--accent) 40%, transparent) 0deg, color-mix(in srgb, var(--accent) 26%, transparent) 92deg, transparent 145deg, transparent 168deg, color-mix(in srgb, var(--accent) 44%, transparent) 216deg, color-mix(in srgb, var(--accent) 20%, transparent) 294deg, color-mix(in srgb, var(--accent) 40%, transparent) 360deg); filter: blur(5.5px); animation: introGlowOrbitA 13s linear infinite, introGlowOrbitB 21s linear infinite, introGlowPulse 8.5s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes introGlowOrbitA {
+  to { --glow-angle-a: 385deg; }
+}
+@keyframes introGlowOrbitB {
+  to { --glow-angle-b: -165deg; }
+}
+@keyframes introGlowPulse {
+  0%, 100% { transform: translate3d(-1.5px, -1px, 0) scale(0.996); opacity: calc(var(--glow-opacity, 0.85) * 0.88); }
+  45% { transform: translate3d(1.5px, 1px, 0) scale(1.003); opacity: var(--glow-opacity, 0.85); }
 }
 .intro-chat { position: relative; z-index: 1; width: 100%; border: 1px solid var(--border); border-radius: 22px; background: var(--bg); overflow: hidden; transition: background-color .4s ease, border-color .4s ease; }
 .intro-chat-reset-bar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: -10px; }
@@ -637,10 +652,10 @@ a:hover .link-arrow { transform: translate(2px, -2px); }
 .contact-grid > div, .contact figure { min-width: 0; min-height: 0; height: 100%; }
 .contact-grid > div { display: flex; flex-direction: column; align-items: flex-start; }
 .availability { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 0 0 24px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: 14px; line-height: 1.4; letter-spacing: 0; }
-.availability span { position: relative; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #16834f; animation: statusPulse 2s ease-out infinite; }
+.availability span { position: relative; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #eab308; animation: statusPulse 2s ease-out infinite; }
 @keyframes statusPulse {
-  0% { box-shadow: 0 0 0 0 rgb(22 131 79 / .65); }
-  70%, 100% { box-shadow: 0 0 0 9px rgb(22 131 79 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(234 179 8 / .65); }
+  70%, 100% { box-shadow: 0 0 0 9px rgb(234 179 8 / 0); }
 }
 .big-link { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; color: inherit; font-size: clamp(19px, 2vw, 30px); line-height: 1.15; letter-spacing: -.02em; text-decoration-thickness: .05em; text-underline-offset: .12em; }
 .remote-note { max-width: 420px; margin: 14px 0 24px; color: var(--text); font-size: 12px; line-height: 1.4; letter-spacing: 0; }

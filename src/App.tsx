@@ -772,7 +772,7 @@ export default function App() {
         '--border': palette.border,
         '--surface': palette.surface,
         '--accent': palette.accent,
-        '--glow-opacity': palette.isLight ? '0.48' : '0.86',
+        '--glow-opacity': palette.isLight ? '0.46' : '0.95',
         '--logo-ink': palette.isLight ? '#000000' : palette.text,
         '--logo-img-filter': palette.isLight ? 'none' : 'invert(1) opacity(0.92)',
         '--logo-blend': palette.isLight ? 'multiply' : 'normal',

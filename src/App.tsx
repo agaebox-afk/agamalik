@@ -630,6 +630,23 @@ export default function App() {
     document.documentElement.style.backgroundColor = palette.bg
     document.body.style.backgroundColor = palette.bg
     document.documentElement.style.colorScheme = palette.isLight ? 'light' : 'dark'
+
+    const themeMetas = document.querySelectorAll('meta[name="theme-color"]')
+    if (themeMetas.length > 0) {
+      themeMetas.forEach((el, index) => {
+        if (index === 0) {
+          el.removeAttribute('media')
+          el.setAttribute('content', palette.bg)
+        } else {
+          el.remove()
+        }
+      })
+    } else {
+      const meta = document.createElement('meta')
+      meta.setAttribute('name', 'theme-color')
+      meta.setAttribute('content', palette.bg)
+      document.head.appendChild(meta)
+    }
   }, [palette])
 
   useEffect(() => {

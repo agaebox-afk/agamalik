@@ -241,45 +241,124 @@ export function detectQueryLanguage(rawQuestion: string): AssistantLanguage {
   const q = foldText(trimmed)
   const tokens = q.split(/[^a-z0-9]+/).filter(Boolean)
 
-  if (/[ąćęłńóśźż]/i.test(trimmed)) return 'pl'
-  const plMarkers = new Set([
+  const scores: Record<AssistantLanguage, number> = {
+    en: 0,
+    pl: 0,
+    de: 0,
+    es: 0,
+    fr: 0,
+  }
+
+  // Unique / high-signal native diacritics
+  const plChars = trimmed.match(/[ąćęłńśźż]/gi)
+  if (plChars) scores.pl += plChars.length * 6
+  const deChars = trimmed.match(/[äöüß]/gi)
+  if (deChars) scores.de += deChars.length * 6
+  const esStrongChars = trimmed.match(/[ñ¿¡]/gi)
+  if (esStrongChars) scores.es += esStrongChars.length * 6
+  const esAccentChars = trimmed.match(/[áíú]/gi)
+  if (esAccentChars) scores.es += esAccentChars.length * 4
+  const frChars = trimmed.match(/[çàâèëîïôùû]/gi)
+  if (frChars) scores.fr += frChars.length * 5
+  const eAcuteChars = trimmed.match(/[é]/gi)
+  if (eAcuteChars) scores.fr += eAcuteChars.length * 2
+  const oAcuteChars = trimmed.match(/[ó]/gi)
+  if (oAcuteChars) {
+    scores.pl += oAcuteChars.length * 2
+    scores.es += oAcuteChars.length * 2
+  }
+
+  const enStrong = new Set([
+    'what', 'why', 'who', 'where', 'when', 'how', 'which', 'is', 'are', 'am',
+    'were', 'was', 'did', 'does', 'do', 'have', 'has', 'had', 'can', 'could',
+    'would', 'should', 'will', 'tell', 'show', 'about', 'her', 'she', 'your',
+    'you', 'they', 'their', 'the', 'this', 'that', 'these', 'those', 'with',
+    'from', 'into', 'between', 'during', 'before', 'after', 'on', 'off', 'and',
+    'please', 'thanks', 'thank', 'hello', 'english', 'work', 'worked',
+    'working', 'projects', 'case', 'studies', 'study', 'experience',
+    'background', 'skills', 'salary', 'rate', 'available', 'availability',
+    'leave', 'maternity', 'parental', 'gap', 'years', 'role', 'team',
+    'biggest', 'achievement', 'achievements', 'process', 'career', 'lead',
+    'led', 'speak', 'know', 'explain', 'designed', 'make', 'made', 'build',
+    'built', 'been', 'for', 'of',
+  ])
+  const enWeak = new Set(['hi', 'hey', 'or', 'not', 'no', 'yes', 'in', 'project', 'design'])
+
+  const plStrong = new Set([
     'jak', 'czy', 'co', 'ile', 'gdzie', 'kiedy', 'dlaczego', 'czemu', 'kim', 'kogo',
     'opowiedz', 'powiedz', 'napisz', 'jaki', 'jaka', 'jakie', 'ktory', 'ktora', 'ktore',
-    'projekt', 'projekty', 'projektach', 'aplikacja', 'aplikacji', 'aplikacje',
-    'wyniki', 'metryki', 'praca', 'pracy', 'pracuje', 'pracowala', 'doswiadczenie',
-    'dostepnosc', 'dostepna', 'wynagrodzenie', 'zarobki', 'stawka', 'czesc', 'hej',
-    'witam', 'dzien', 'dobry', 'dzieki', 'dziekuje', 'prosze', 'agi', 'adze',
-    'umiejetnosci', 'wyksztalcenie', 'architektura', 'zespol', 'zespole', 'badania',
-    'najwieksze', 'osiagniecie', 'osiagniecia', 'sukces', 'brzydka', 'slabe', 'glupia',
-    'umow', 'spotkanie', 'kalendarz', 'polsku', 'mowisz', 'potrafisz', 'pomoc',
-    'czego', 'jestes', 'czym', 'redesignem', 'mozesz', 'wyslij', 'pobierz',
+    'projekty', 'projektach', 'projektow', 'projektu', 'projektem',
+    'aplikacja', 'aplikacji', 'aplikacje', 'wyniki', 'metryki', 'praca', 'pracy',
+    'pracuje', 'pracowala', 'doswiadczenie', 'dostepnosc', 'dostepna',
+    'wynagrodzenie', 'zarobki', 'stawka', 'czesc', 'witam', 'dzien', 'dobry',
+    'dzieki', 'dziekuje', 'prosze', 'agi', 'adze', 'umiejetnosci', 'wyksztalcenie',
+    'architektura', 'zespol', 'zespole', 'badania', 'najwieksze', 'osiagniecie',
+    'osiagniecia', 'sukces', 'brzydka', 'slabe', 'glupia', 'umow', 'spotkanie',
+    'kalendarz', 'polsku', 'mowisz', 'potrafisz', 'pomoc', 'czego', 'jestes', 'czym',
+    'redesignem', 'mozesz', 'wyslij', 'pobierz', 'urlop', 'macierzynski', 'macierzynskim',
+    'przerwa', 'byla', 'robila', 'zrobila', 'jest', 'nie', 'tak', 'dlugo', 'lat',
+    'lata', 'mowi', 'rozmawia', 'pytanie', 'odpowiedz', 'wszystko', 'cos', 'wiecej',
   ])
-  if (tokens.some((t) => plMarkers.has(t))) return 'pl'
+  const plWeak = new Set(['hej', 'projekt', 'o', 'na', 'w', 'z'])
 
-  if (/[äöüß]/i.test(trimmed)) return 'de'
-  const deMarkers = new Set([
-    'hallo', 'wie', 'was', 'wer', 'kannst', 'sprichst', 'deutsch', 'arbeitest',
-    'arbeitet', 'erfahrung', 'projekt', 'projekte', 'verfugbarkeit', 'gehalt',
-    'erzahl', 'bitte', 'danke', 'ich', 'du', 'sie', 'mit', 'und', 'uber',
+  const deStrong = new Set([
+    'hallo', 'guten', 'morgen', 'tag', 'wie', 'wer', 'warum', 'wieso', 'wann', 'wo',
+    'welche', 'welcher', 'kannst', 'koennen', 'konnen', 'sprichst', 'deutsch',
+    'arbeitest', 'arbeitet', 'gearbeitet', 'erfahrung', 'erfahrungen', 'projekte',
+    'projekten', 'verfugbarkeit', 'verfuegbar', 'gehalt', 'erzahl', 'erzaehl',
+    'bitte', 'danke', 'ich', 'du', 'ihr', 'ihre', 'ihren', 'mit', 'und', 'oder',
+    'aber', 'nicht', 'kein', 'keine', 'ist', 'sind', 'hat', 'haben', 'war',
+    'machst', 'gemacht', 'uber', 'ueber', 'von', 'fuer', 'fur', 'aus', 'bei',
+    'zum', 'zur', 'elternzeit', 'mutterschutz', 'mutterschaft', 'urlaub',
   ])
-  if (tokens.some((t) => deMarkers.has(t))) return 'de'
+  const deWeak = new Set(['was', 'sie', 'projekt', 'mein', 'ein', 'eine', 'der', 'das'])
 
-  if (/[ñ¿¡]/i.test(trimmed)) return 'es'
-  const esMarkers = new Set([
-    'hola', 'como', 'que', 'quien', 'hablas', 'espanol', 'trabaja', 'trabajo',
-    'experiencia', 'proyectos', 'disponibilidad', 'salario', 'cuentame', 'puedes',
-    'gracias', 'por', 'para', 'con', 'sobre', 'ayudar',
+  const esStrong = new Set([
+    'hola', 'buenos', 'dias', 'como', 'que', 'quien', 'cuando', 'donde', 'porque',
+    'hablas', 'espanol', 'trabaja', 'trabajas', 'trabajo', 'trabajado',
+    'experiencia', 'proyectos', 'proyecto', 'disponibilidad', 'disponible',
+    'salario', 'sueldo', 'cuentame', 'puedes', 'puedo', 'gracias', 'sobre',
+    'ayudar', 'esta', 'estan', 'eres', 'sus', 'ella', 'maternidad', 'baja',
   ])
-  if (tokens.some((t) => esMarkers.has(t))) return 'es'
+  const esWeak = new Set(['para', 'por', 'con', 'su'])
 
-  if (/[çàâêéèëîïôùû]/i.test(trimmed)) return 'fr'
-  const frMarkers = new Set([
-    'bonjour', 'salut', 'comment', 'quoi', 'qui', 'parles', 'francais', 'travaille',
-    'experience', 'projets', 'disponibilite', 'salaire', 'merci', 'pour', 'avec', 'pouvez',
+  const frStrong = new Set([
+    'bonjour', 'salut', 'bonsoir', 'comment', 'pourquoi', 'quand', 'quoi', 'qui',
+    'parles', 'parlez', 'parle', 'francais', 'travaille', 'travailles', 'travail',
+    'projets', 'projet', 'disponibilite', 'disponible', 'salaire', 'merci',
+    'pour', 'avec', 'pouvez', 'peux', 'elle', 'son', 'ses', 'dans', 'sur',
+    'etre', 'avez', 'fait', 'maternite', 'conge', 'quelle', 'quel', 'quels', 'quelles',
   ])
-  if (tokens.some((t) => frMarkers.has(t))) return 'fr'
+  const frWeak = new Set(['est', 'ou', 'de', 'du', 'des', 'une'])
 
-  return 'en'
+  for (const t of tokens) {
+    if (enStrong.has(t)) scores.en += 3
+    else if (enWeak.has(t)) scores.en += 1
+
+    if (plStrong.has(t)) scores.pl += 3
+    else if (plWeak.has(t)) scores.pl += 1
+
+    if (deStrong.has(t)) scores.de += 3
+    else if (deWeak.has(t)) scores.de += 1
+
+    if (esStrong.has(t)) scores.es += 3
+    else if (esWeak.has(t)) scores.es += 1
+
+    if (frStrong.has(t)) scores.fr += 3
+    else if (frWeak.has(t)) scores.fr += 1
+  }
+
+  let bestLang: AssistantLanguage = 'en'
+  let bestScore = scores.en
+  const candidates: AssistantLanguage[] = ['pl', 'de', 'es', 'fr']
+  for (const lang of candidates) {
+    if (scores[lang] > bestScore && scores[lang] >= 2) {
+      bestScore = scores[lang]
+      bestLang = lang
+    }
+  }
+
+  return bestLang
 }
 
 export function isPolishQuery(rawQuestion: string): boolean {
@@ -1042,7 +1121,8 @@ export function answerPortfolioQuestion(
   // Low-confidence search fallback (NO raw section paths or titles — only disambiguation topics)
   const stopWords = new Set([
     'what', 'which', 'where', 'when', 'who', 'how', 'why', 'are', 'you', 'your',
-    'did', 'does', 'have', 'has', 'about', 'with', 'for', 'the', 'and', 'tell',
+    'did', 'does', 'was', 'were', 'been', 'is', 'am', 'have', 'has', 'about',
+    'with', 'for', 'the', 'and', 'or', 'on', 'in', 'at', 'to', 'of', 'by', 'tell',
     'can', 'could', 'would', 'work', 'aga', 'agnieszka', 'malik', 'she', 'her',
     'jak', 'czy', 'co', 'ile', 'gdzie', 'kiedy', 'dlaczego', 'jest', 'nad', 'przy', 'this', 'that',
   ])

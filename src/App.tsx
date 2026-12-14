@@ -349,63 +349,32 @@ function ThemeControl({
   value: ThemeId
   onChange: (id: ThemeId) => void
 }) {
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const handleOutside = (event: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('pointerdown', handleOutside)
-    window.addEventListener('keydown', handleKey)
-    return () => {
-      document.removeEventListener('pointerdown', handleOutside)
-      window.removeEventListener('keydown', handleKey)
-    }
-  }, [open])
+  const isNight = value === 'reading-at-night'
 
   return (
-    <div ref={wrapRef} className={`theme-control ${open ? 'open' : ''}`}>
+    <div className="theme-control">
       <button
         type="button"
-        className={`theme-menu-trigger ${open ? 'active' : ''}`}
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        role="switch"
+        aria-checked={isNight}
+        aria-label={isNight ? 'Dark mode (Reading at night) — switch to light mode' : 'Light mode (Warm grey) — switch to dark mode'}
+        title={isNight ? 'Switch to light mode' : 'Switch to dark mode'}
+        className={`theme-switch ${isNight ? 'is-night' : 'is-day'}`}
+        onClick={() => onChange(isNight ? 'just-white' : 'reading-at-night')}
       >
-        Themes
+        <span className="theme-switch-thumb" aria-hidden="true" />
+        <span className="theme-switch-icon is-sun" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false">
+            <circle cx="8" cy="8" r="2.8" />
+            <path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" />
+          </svg>
+        </span>
+        <span className="theme-switch-icon is-moon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false">
+            <path d="M12.7 10.2A5.2 5.2 0 0 1 5.8 3.3a5.2 5.2 0 1 0 6.9 6.9Z" />
+          </svg>
+        </span>
       </button>
-      {open && (
-        <div className="theme-options" role="radiogroup" aria-label="Themes">
-          {themeOptions.map((option) => {
-            const isSelected = option.id === value
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                className={`theme-option ${isSelected ? 'active' : ''}`}
-                onClick={() => {
-                  onChange(option.id)
-                  setOpen(false)
-                }}
-              >
-                <span className="theme-option-label">{option.name}</span>
-                <span className="theme-swatches" aria-hidden="true">
-                  <span className="theme-dot" style={{ backgroundColor: option.bg }} />
-                  <span className="theme-dot" style={{ backgroundColor: option.text }} />
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      )}
     </div>
   )
 }

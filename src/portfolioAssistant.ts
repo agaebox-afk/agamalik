@@ -5,10 +5,138 @@ export type AssistantLanguage = 'pl' | 'en' | 'de' | 'es' | 'fr'
 const EMAIL_ADDRESS = 'agnieszka.w.malik@gmail.com'
 const LINKEDIN_URL = 'https://www.linkedin.com/in/agnieszka-malik/'
 
-function getSecondThursdayOfNovember(year: number): number {
-  const novFirst = new Date(year, 10, 1).getDay() // 0 = Sun, 4 = Thu
-  const firstThursday = 1 + ((4 - novFirst + 7) % 7)
-  return firstThursday + 7
+function getNthWeekdayOfMonth(year: number, monthIndex: number, weekday: number, nth: number): number {
+  const firstDay = new Date(year, monthIndex, 1).getDay()
+  const offset = (weekday - firstDay + 7) % 7
+  return 1 + offset + (nth - 1) * 7
+}
+
+function getDayOfYear(date: Date): number {
+  const startUtc = Date.UTC(date.getFullYear(), 0, 1)
+  const currentUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  return Math.floor((currentUtc - startUtc) / 86400000) + 1
+}
+
+export function getPipHeroGreeting(now = new Date()): string {
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1 // 1..12
+  const day = now.getDate() // 1..31
+  const weekday = now.getDay() // 0 = Sun .. 5 = Fri
+  const hour = now.getHours() // 0..23
+
+  // Priority 1: Aga's birthday (Dec 25)
+  if (month === 12 && day === 25) {
+    return (
+      'Psst — it’s Christmas AND Aga’s birthday today!\n' +
+      'She’s probably offline eating cake, so I’m Pip, her AI assistant, and I’m in charge.\n' +
+      'Click me wherever you spot me on the site with questions about her work, and pick the personal intro she prepared for you below.'
+    )
+  }
+
+  // Priority 2: Industry & calendar occasions
+  if (month === 4 && day === 27) {
+    return (
+      'Happy World Design Day! I’m Pip, Aga’s AI assistant.\n' +
+      'Today we celebrate good thinking (and zero dark patterns). Click me wherever you spot me on the site if you have questions about Aga’s work or anything here.\n' +
+      'Aga made something personal for every guest — pick the intro that fits you best below.'
+    )
+  }
+
+  if (month === 5 && day === getNthWeekdayOfMonth(year, 4, 4, 3)) {
+    return (
+      'Hey! Today’s Global Accessibility Awareness Day — a big deal around here, since good design works for everyone.\n' +
+      'I’m Pip, Aga’s AI assistant. Click me wherever you spot me on the site with any questions, and check out the personal intro Aga prepared for you below.'
+    )
+  }
+
+  if (getDayOfYear(now) === 256) {
+    return (
+      'Happy Programmer’s Day! If you’re an engineer checking out Aga’s work, you’re in good hands (she actually talks to devs before opening Figma).\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site to ask about her projects, or pick the intro she prepared for you below.'
+    )
+  }
+
+  if (month === 10 && day === getNthWeekdayOfMonth(year, 9, 1, 1)) {
+    return (
+      'Happy World Architecture Day! Fun fact: Aga studied architecture before moving into digital products, and it shows in her systems thinking.\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site to ask about her work, and pick your personal intro below.'
+    )
+  }
+
+  if (month === 11 && day === getNthWeekdayOfMonth(year, 10, 4, 2)) {
+    return (
+      'Happy World Usability Day! No confusing menus here — I’m Pip, Aga’s AI assistant.\n' +
+      'Click me wherever you spot me on the site if you want quick answers on her case studies or anything else here.\n' +
+      'Aga also made a little something special for every guest — pick your intro below.'
+    )
+  }
+
+  if (month === 1 && day >= 1 && day <= 7) {
+    return (
+      'Happy New Year! New roadmaps, fresh problems to solve.\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site if you have questions about her work or case studies.\n' +
+      'Aga prepared something personal for every visitor — pick the intro that fits you best below.'
+    )
+  }
+
+  if (month === 3 && day === 8) {
+    return (
+      'Happy International Women’s Day! I’m Pip, Aga’s AI assistant keeping an eye on her portfolio today.\n' +
+      'Click me wherever you spot me on the site to ask about her projects and approach, or pick the personal intro she prepared for you below.'
+    )
+  }
+
+  if (month === 4 && day === 1) {
+    return (
+      'Relax, no April Fools’ pranks here — every metric in Aga’s case studies is 100% real (and if you want chaos, try the Freaky mode).\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site with questions, and pick the intro that fits you best below.'
+    )
+  }
+
+  if (month === 10 && day === 31) {
+    return (
+      'Happy Halloween! The only scary thing here is shipping features without talking to users first.\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site to ask about her work, or pick the personal intro Aga made for you below.'
+    )
+  }
+
+  if (month === 12 && ((day >= 20 && day <= 24) || day === 26)) {
+    return (
+      'Happy Holidays! Thanks for stopping by during the cozy season.\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site if you have questions while browsing her projects.\n' +
+      'Aga made a little something special for every guest — pick your intro below.'
+    )
+  }
+
+  if (month === 12 && day === 31) {
+    return (
+      'Wrapping up the year? I’m Pip, Aga’s AI assistant.\n' +
+      'If you’re already planning next year’s team or projects, click me wherever you spot me on the site to ask about Aga’s work — and pick the personal intro she prepared for you below.'
+    )
+  }
+
+  // Priority 3: Year-round bonuses (late night 23:00–5:00, Friday afternoon 15:00–22:59)
+  if (hour >= 23 || hour < 5) {
+    return (
+      'Late-night portfolio browsing? Respect.\n' +
+      'I’m Pip, Aga’s AI assistant — click me wherever you spot me on the site if you’d rather ask than read.\n' +
+      'Aga also made a little something special for every guest, so pick the intro that fits you best below.'
+    )
+  }
+
+  if (weekday === 5 && hour >= 15 && hour <= 22) {
+    return (
+      'Happy Friday! Keeping things light — I’m Pip, Aga’s AI assistant.\n' +
+      'Click me wherever you spot me on the site for quick answers on Aga’s work, or pick the personal intro she prepared for you below.'
+    )
+  }
+
+  // Priority 4: Default greeting
+  return (
+    'Hey, glad you’re here! I’m Pip, Aga’s AI assistant.\n' +
+    'I pop up in different spots around the site — click me anytime if you have questions about her case studies or work.\n' +
+    'To get started, pick the intro that fits you best below. Have fun!'
+  )
 }
 
 export function getSeasonalGreeting(now = new Date()): string {
@@ -16,8 +144,7 @@ export function getSeasonalGreeting(now = new Date()): string {
   const month = now.getMonth() + 1 // 1..12
   const day = now.getDate() // 1..31
 
-  const introCore =
-    'I’m Aga’s portfolio assistant — here to tell you how she works across product design, research, strategy, and AI. Who should I tailor this intro for?'
+  const introCore = 'Who should I tailor this intro for?'
 
   if (month === 12 && day >= 6 && day <= 26) return `Happy holidays! ${introCore}`
   if (month === 12 && day >= 27) return `Wishing you a calm year-end! ${introCore}`
@@ -31,7 +158,7 @@ export function getSeasonalGreeting(now = new Date()): string {
   if (month === 6 && day >= 21 && day <= 23) return `Happy summer! ${introCore}`
   if (month === 9 && day >= 22 && day <= 24) return `Happy first day of autumn! ${introCore}`
   if (month === 10 && day >= 30) return `Happy Halloween — no spooky UX here. ${introCore}`
-  if (month === 11 && day === getSecondThursdayOfNovember(year)) {
+  if (month === 11 && day === getNthWeekdayOfMonth(year, 10, 4, 2)) {
     return `Happy World Usability Day! ${introCore}`
   }
 
@@ -43,10 +170,18 @@ export interface AssistantSuggestion {
   label: string
 }
 
+export interface AssistantActionTarget {
+  label: string
+  type: 'section' | 'project'
+  sectionId?: string
+  projectSlug?: string
+}
+
 export interface AssistantReply {
   text: string
   needsConfirmation?: boolean
   suggestions?: AssistantSuggestion[]
+  action?: AssistantActionTarget
   isPolish?: boolean
   language?: AssistantLanguage
 }
@@ -268,17 +403,35 @@ function checkPriority3SmallTalk(
     return { text: replies[lang], isPolish: lang === 'pl', language: lang }
   }
 
+  const isPipQuestion =
+    tokens.includes('pip') ||
+    matchesAnyKeyword(q, tokens, [
+      'czemu pip', 'dlaczego pip', 'skad pip', 'imie pip', 'kim jest pip',
+      'why pip', 'called pip', 'name pip', 'who is pip', 'warum pip', 'por que pip', 'pourquoi pip',
+    ])
+
+  if (isPipQuestion) {
+    const replies: LocalizedText = {
+      pl: 'Jestem Pip! Kropka na kostce do gry po angielsku nazywa się właśnie „pip”, a do tego gdy wymawiasz moje imię, wydajesz dźwięk kojarzący się z pikaniem komputera. Klikaj we mnie w dowolnym miejscu strony, jeśli chcesz o coś dopytać albo przeskoczyć do konkretnego projektu czy sekcji.',
+      en: 'I’m Pip! A dot on a die is called a ‘pip’ — and whenever you say my name out loud, you make a sound just like a friendly little computer beep. Feel free to click on me anywhere on the page to ask about Aga or jump straight to a section.',
+      de: 'Ich bin Pip! Ein Punkt auf einem Würfel heißt „Pip“ – und wenn du meinen Namen aussprichst, klingt es fast wie das freundliche Piepen eines Computers. Klick jederzeit auf mich, um etwas über Aga zu fragen oder direkt zu einem Bereich zu springen.',
+      es: '¡Soy Pip! Un punto en un dado se llama «pip» y, además, al decir mi nombre haces un sonido que recuerda al pitido simpático de un ordenador. Haz clic en mí en cualquier parte de la página para preguntar por Aga o ir directo a una sección.',
+      fr: 'Je suis Pip ! Un point sur un dé s’appelle un « pip », et quand tu prononces mon nom, on dirait aussi un petit bip d’ordinateur. Clique sur moi n’importe où sur la page pour poser une question sur Aga ou aller directement vers une section.',
+    }
+    return { text: replies[lang], isPolish: lang === 'pl', language: lang }
+  }
+
   const isGreetingOnly =
     /^(hi|hello|hey|yo|czesc|hej|siema|witam|dzien dobry|dobry wieczor|good morning|good afternoon|good evening|hallo|guten tag|hola|buenos dias|bonjour|salut)\b/.test(q) &&
     tokens.length <= 4
 
   if (isGreetingOnly) {
     const replies: LocalizedText = {
-      pl: 'Cześć! Jestem asystentem portfolio Agi. Chętnie opowiem o jej największych projektach, procesie projektowym, pracy z AI albo doświadczeniu — śmiało napisz, co Cię najbardziej interesuje.',
-      en: 'Hi there! I’m Aga’s portfolio assistant. I can walk you through her key projects, design process, AI work, or background — let me know what you’d like to explore.',
-      de: 'Hallo! Ich bin Agas Portfolio-Assistent. Ich erzähle dir gerne mehr über ihre wichtigsten Projekte, ihren Designprozess, ihre Arbeit mit KI oder ihre Erfahrung – sag mir einfach, was dich interessiert.',
-      es: '¡Hola! Soy el asistente del portafolio de Aga. Puedo contarte sobre sus proyectos clave, su proceso de diseño, su trabajo con IA o su experiencia: dime qué te interesa explorar.',
-      fr: 'Bonjour ! Je suis l’assistant du portfolio d’Aga. Je peux te présenter ses projets clés, son processus de design, son travail avec l’IA ou son parcours : dis-moi ce qui t’intéresse.',
+      pl: 'Cześć! Jestem Pip, asystent portfolio Agi. Chętnie opowiem o jej największych projektach, procesie projektowym, pracy z AI albo doświadczeniu — śmiało napisz, co Cię najbardziej interesuje.',
+      en: 'Hi there! I’m Pip, Aga’s portfolio assistant. I can walk you through her key projects, design process, AI work, or background — let me know what you’d like to explore.',
+      de: 'Hallo! Ich bin Pip, Agas Portfolio-Assistent. Ich erzähle dir gerne mehr über ihre wichtigsten Projekte, ihren Designprozess, ihre Arbeit mit KI oder ihre Erfahrung – sag mir einfach, was dich interessiert.',
+      es: '¡Hola! Soy Pip, el asistente del portafolio de Aga. Puedo contarte sobre sus proyectos clave, su proceso de diseño, su trabajo con IA o su experiencia: dime qué te interesa explorar.',
+      fr: 'Bonjour ! Je suis Pip, l’assistant du portfolio d’Aga. Je peux te présenter ses projets clés, son processus de design, son travail avec l’IA ou son parcours : dis-moi ce qui t’intéresse.',
     }
     return { text: replies[lang], isPolish: lang === 'pl', language: lang }
   }
@@ -308,11 +461,11 @@ function checkPriority3SmallTalk(
 
   if (isMetaIdentity) {
     const replies: LocalizedText = {
-      pl: 'Jestem asystentem portfolio Agi. Pomagam szybko sprawdzić jej doświadczenie, podejście do discovery i warsztatów, pracę z AI oraz kluczowe case studies — od aplikacji Lufthansy po projekty budowane od zera. O który z tych obszarów chcesz zapytać?',
-      en: 'I’m Aga’s portfolio assistant. I help visitors quickly explore her background, discovery and workshop approach, AI product work, and key case studies — from the Lufthansa app to 0-to-1 builds. Which area would you like to dive into?',
-      de: 'Ich bin Agas Portfolio-Assistent. Ich helfe dir, ihren Werdegang, ihren Discovery- und Workshop-Ansatz, ihre KI-Produktarbeit sowie wichtige Case Studies – von der Lufthansa-App bis zu 0-to-1-Projekten – schnell zu erkunden. Welcher Bereich interessiert dich?',
-      es: 'Soy el asistente del portafolio de Aga. Te ayudo a conocer rápido su experiencia, su enfoque de discovery y talleres, su trabajo con IA y sus casos clave, desde la app de Lufthansa hasta productos creados de cero. ¿Por cuál empezamos?',
-      fr: 'Je suis l’assistant du portfolio d’Aga. Je t’aide à découvrir son parcours, son approche de discovery et d’ateliers, son travail sur l’IA et ses études de cas clés — de l’app Lufthansa aux produits créés de zéro. Par quel sujet veux-tu commencer ?',
+      pl: 'Jestem Pip, asystent portfolio Agi. Pomagam szybko sprawdzić jej doświadczenie, podejście do discovery i warsztatów, pracę z AI oraz kluczowe case studies — od aplikacji Lufthansy po projekty budowane od zera. Mogę Cię też od razu przekierować w odpowiednie miejsce na stronie. O co chcesz zapytać?',
+      en: 'I’m Pip, Aga’s portfolio assistant. I help visitors quickly explore her background, discovery and workshop approach, AI product work, and key case studies — and jump straight to the right spot on the page. What would you like to explore?',
+      de: 'Ich bin Pip, Agas Portfolio-Assistent. Ich helfe dir, ihren Werdegang, ihren Discovery- und Workshop-Ansatz, ihre KI-Produktarbeit sowie wichtige Case Studies zu erkunden – oder direkt zum passenden Bereich auf der Seite zu springen. Was möchtest du ansehen?',
+      es: 'Soy Pip, el asistente del portafolio de Aga. Te ayudo a conocer su experiencia, su enfoque de discovery, su trabajo con IA y sus casos clave, o llevarte directo a la sección adecuada de la página. ¿Por dónde empezamos?',
+      fr: 'Je suis Pip, l’assistant du portfolio d’Aga. Je t’aide à découvrir son parcours, son approche de discovery, son travail sur l’IA et ses études de cas clés, ou à aller directement au bon endroit sur la page. Par quoi veux-tu commencer ?',
     }
     return { text: replies[lang], isPolish: lang === 'pl', language: lang }
   }
@@ -607,6 +760,143 @@ function makeConfirmationReply(topicIds: string[], lang: AssistantLanguage): Ass
   }
 }
 
+const topicActionMap: Record<
+  string,
+  {
+    type: 'section' | 'project'
+    sectionId?: string
+    projectSlug?: string
+    labels: LocalizedText
+  }
+> = {
+  lufthansa: {
+    type: 'project',
+    projectSlug: 'lufthansa-live-activities',
+    labels: {
+      pl: 'Zobacz case Lufthansa',
+      en: 'Open Lufthansa case',
+      de: 'Lufthansa-Case öffnen',
+      es: 'Ver caso Lufthansa',
+      fr: 'Voir le cas Lufthansa',
+    },
+  },
+  ai: {
+    type: 'project',
+    projectSlug: 'ai-painter-assistant',
+    labels: {
+      pl: 'Zobacz case AI Painter',
+      en: 'Open AI Painter case',
+      de: 'AI-Painter-Case öffnen',
+      es: 'Ver caso AI Painter',
+      fr: 'Voir le cas AI Painter',
+    },
+  },
+  qcommerce: {
+    type: 'project',
+    projectSlug: 'biek-biedronka',
+    labels: {
+      pl: 'Zobacz projekt quick-commerce',
+      en: 'Open quick-commerce case',
+      de: 'Quick-Commerce-Case öffnen',
+      es: 'Ver caso quick-commerce',
+      fr: 'Voir le cas quick-commerce',
+    },
+  },
+  makromapa: {
+    type: 'project',
+    projectSlug: 'macronutrient-app',
+    labels: {
+      pl: 'Zobacz projekt MakroMapa',
+      en: 'Open MakroMapa project',
+      de: 'MakroMapa-Projekt öffnen',
+      es: 'Ver proyecto MakroMapa',
+      fr: 'Voir le projet MakroMapa',
+    },
+  },
+  process: {
+    type: 'section',
+    sectionId: 'about',
+    labels: {
+      pl: 'Przejdź do Beyond skills',
+      en: 'Go to Beyond skills',
+      de: 'Zu Beyond skills',
+      es: 'Ir a Beyond skills',
+      fr: 'Aller à Beyond skills',
+    },
+  },
+  experience: {
+    type: 'section',
+    sectionId: 'background',
+    labels: {
+      pl: 'Przejdź do Lifetime milestones',
+      en: 'Go to Lifetime milestones',
+      de: 'Zu Lifetime milestones',
+      es: 'Ir a Lifetime milestones',
+      fr: 'Aller à Lifetime milestones',
+    },
+  },
+  achievements: {
+    type: 'section',
+    sectionId: 'background',
+    labels: {
+      pl: 'Przejdź do Lifetime milestones',
+      en: 'Go to Lifetime milestones',
+      de: 'Zu Lifetime milestones',
+      es: 'Ir a Lifetime milestones',
+      fr: 'Aller à Lifetime milestones',
+    },
+  },
+  team: {
+    type: 'section',
+    sectionId: 'references',
+    labels: {
+      pl: 'Przejdź do References',
+      en: 'Go to References',
+      de: 'Zu References',
+      es: 'Ir a References',
+      fr: 'Aller à References',
+    },
+  },
+  availability: {
+    type: 'section',
+    sectionId: 'contact',
+    labels: {
+      pl: 'Przejdź do Contact',
+      en: 'Go to Contact',
+      de: 'Zu Contact',
+      es: 'Ir a Contact',
+      fr: 'Aller à Contact',
+    },
+  },
+  salary: {
+    type: 'section',
+    sectionId: 'contact',
+    labels: {
+      pl: 'Przejdź do Contact',
+      en: 'Go to Contact',
+      de: 'Zu Contact',
+      es: 'Ir a Contact',
+      fr: 'Aller à Contact',
+    },
+  },
+}
+
+export function getTopicActionTarget(
+  topicId: string,
+  langOrIsPl: AssistantLanguage | boolean,
+): AssistantActionTarget | undefined {
+  const lang: AssistantLanguage =
+    typeof langOrIsPl === 'boolean' ? (langOrIsPl ? 'pl' : 'en') : langOrIsPl
+  const spec = topicActionMap[topicId]
+  if (!spec) return undefined
+  return {
+    type: spec.type,
+    sectionId: spec.sectionId,
+    projectSlug: spec.projectSlug,
+    label: spec.labels[lang],
+  }
+}
+
 export function answerTopicById(
   topicId: string,
   langOrIsPl: AssistantLanguage | boolean,
@@ -658,7 +948,12 @@ export function answerPortfolioQuestion(
   ])
   if (asksHowWorks) {
     const processRule = curatedIntents.find((r) => r.id === 'process')!
-    return { text: processRule.copy[lang], isPolish: lang === 'pl', language: lang }
+    return {
+      text: processRule.copy[lang],
+      action: getTopicActionTarget('process', lang),
+      isPolish: lang === 'pl',
+      language: lang,
+    }
   }
 
   const asksWhoIsAga = matchesAnyKeyword(q, tokens, [
@@ -667,7 +962,12 @@ export function answerPortfolioQuestion(
   ]) && !matchesAnyKeyword(q, tokens, ['lufthansa', 'painter', 'makromapa', 'biek', 'biedronka'])
   if (asksWhoIsAga) {
     const expRule = curatedIntents.find((r) => r.id === 'experience')!
-    return { text: expRule.copy[lang], isPolish: lang === 'pl', language: lang }
+    return {
+      text: expRule.copy[lang],
+      action: getTopicActionTarget('experience', lang),
+      isPolish: lang === 'pl',
+      language: lang,
+    }
   }
 
   // Score curated intent rules with typo-tolerant matching and proper-project sanity boosting
@@ -699,6 +999,7 @@ export function answerPortfolioQuestion(
   if (top.brandHit) {
     return {
       text: top.rule.copy[lang],
+      action: getTopicActionTarget(top.rule.id, lang),
       isPolish: lang === 'pl',
       language: lang,
     }
@@ -732,6 +1033,7 @@ export function answerPortfolioQuestion(
   if (top.score >= 2) {
     return {
       text: top.rule.copy[lang],
+      action: getTopicActionTarget(top.rule.id, lang),
       isPolish: lang === 'pl',
       language: lang,
     }

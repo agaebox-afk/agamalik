@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { trackEvent } from './analytics'
-import DotMascot, { type MascotMood, type MascotMotionStyle } from './DotMascot'
+import { type MascotMood } from './DotMascot'
 import {
   answerPortfolioQuestion,
   answerTopicById,
@@ -8,33 +8,11 @@ import {
   type AssistantLanguage,
   type AssistantSuggestion,
 } from './portfolioAssistant'
+import { renderRichAssistantText } from './richText'
 import type { SearchEntry } from './search'
 
 const MAX_QUESTIONS = 5
 const STORAGE_KEY = 'aga_intro_qa_count'
-
-function renderRichAssistantText(text: string): React.ReactNode {
-  const regex = /(agnieszka\.w\.malik@gmail\.com|https:\/\/www\.linkedin\.com\/in\/agnieszka-malik\/)/g
-  const parts = text.split(regex)
-  if (parts.length === 1) return text
-  return parts.map((part, index) => {
-    if (part === 'agnieszka.w.malik@gmail.com') {
-      return (
-        <a key={index} href="mailto:agnieszka.w.malik@gmail.com">
-          {part}
-        </a>
-      )
-    }
-    if (part === 'https://www.linkedin.com/in/agnieszka-malik/') {
-      return (
-        <a key={index} href={part} target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
-      )
-    }
-    return <span key={index}>{part}</span>
-  })
-}
 
 interface QAItem {
   id: number
@@ -54,11 +32,8 @@ interface IntroChatProps {
   instantRevealNonce: number
   highlightedSearchId: string | null
   searchEntries: SearchEntry[]
-  isMascotPresent?: boolean
-  mascotAnchorRef?: React.RefObject<HTMLDivElement | null>
-  mascotMotionStyleOverride?: MascotMotionStyle | null
-  suppressMascotDot?: boolean
-  onMascotBelowChange?: (isBelow: boolean) => void
+  inputRef?: React.RefObject<HTMLInputElement | null>
+  onMoodHintChange?: (mood: MascotMood) => void
 }
 
 export default function IntroChat({
@@ -69,11 +44,8 @@ export default function IntroChat({
   instantRevealNonce,
   highlightedSearchId,
   searchEntries,
-  isMascotPresent = true,
-  mascotAnchorRef,
-  mascotMotionStyleOverride = null,
-  suppressMascotDot = false,
-  onMascotBelowChange,
+  inputRef,
+  onMoodHintChange,
 }: IntroChatProps) {
   const [isTyping, setIsTyping] = useState(false)
   const [visibleWords, setVisibleWords] = useState<number>(Infinity)
@@ -195,29 +167,17 @@ export default function IntroChat({
   const remaining = Math.max(0, MAX_QUESTIONS - questionsUsed)
   const isStreaming = Boolean(selectedAudience) && !isTyping && visibleWords < words.length
   const isQaStreaming = Boolean(latestQa) && qaTypingId === null && qaVisibleWords !== Infinity
-  const hasInteracted = Boolean(selectedAudience) || qaItems.length > 0
-
-  useEffect(() => {
-    onMascotBelowChange?.(hasInteracted)
-  }, [hasInteracted, onMascotBelowChange])
 
   let mascotMood: MascotMood = 'invite'
   if (isTyping || qaTypingId !== null) {
     mascotMood = 'thinking'
   } else if (isStreaming || isQaStreaming) {
     mascotMood = 'happy'
-  } else if (hasInteracted) {
-    mascotMood = 'scroll'
   }
 
-  const handleMascotPoke = () => {
-    setNudgeOptions(true)
-    window.setTimeout(() => setNudgeOptions(false), 700)
-  }
-
-  const handleScrollDown = () => {
-    document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' })
-  }
+  useEffect(() => {
+    onMoodHintChange?.(mascotMood)
+  }, [mascotMood, onMoodHintChange])
 
   const displayedText =
     visibleWords === Infinity ? fullText : words.slice(0, visibleWords).join('')
@@ -332,7 +292,7 @@ export default function IntroChat({
   }
 
   return (
-    <div ref={chatRef} className="intro-stage mascot-above">
+    <div ref={chatRef} className="intro-stage">
       <div className="intro-chat-shell">
         <div className="intro-chat-glow" aria-hidden="true" />
         <div
@@ -356,7 +316,7 @@ export default function IntroChat({
         )}
 
         <div className="intro-chat-message is-assistant">
-          <span className="intro-chat-sender">Aga’s assistant</span>
+          <span className="intro-chat-sender">Pip</span>
           <div className="intro-chat-bubble">
             <p>{greetingText}</p>
           </div>
@@ -466,7 +426,7 @@ export default function IntroChat({
                 <div className="intro-chat-user-bubble is-question">{item.question}</div>
               </div>
               <div className="intro-chat-message is-assistant" aria-live="polite">
-                <span className="intro-chat-sender">Aga’s assistant · Q&amp;A</span>
+                <span className="intro-chat-sender">Pip · Q&amp;A</span>
                 <div className="intro-chat-bubble">
                   {isItemTyping ? (
                     <div className="intro-chat-typing" aria-label="Typing answer">
@@ -525,6 +485,7 @@ export default function IntroChat({
       <div className="intro-chat-composer-wrap">
         <form className="intro-chat-composer" onSubmit={handleAskQuestion}>
           <input
+            ref={inputRef}
             type="text"
             className="intro-chat-input"
             value={questionInput}
@@ -568,18 +529,6 @@ export default function IntroChat({
       </div>
       </div>
       </div>
-
-      <DotMascot
-        mood={mascotMood}
-        isBelow={hasInteracted}
-        isPresent={isMascotPresent}
-        motionStyle={mascotMotionStyleOverride ?? (hasInteracted ? 'jump-down' : 'slide')}
-        suppressDot={suppressMascotDot}
-        containerRef={chatRef}
-        anchorRef={mascotAnchorRef}
-        onPoke={handleMascotPoke}
-        onScrollDown={handleScrollDown}
-      />
     </div>
   )
 }

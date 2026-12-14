@@ -3,11 +3,12 @@ import { trackEvent } from './analytics'
 import { ArrowUpRight, CaseStudyView, assetUrl, getCaseStudySpec } from './caseStudies'
 import { ProjectClientLogo } from './ClientLogos'
 import BeyondSkillsDeck from './BeyondSkillsDeck'
-import DotMascot from './DotMascot'
+import DotMascot, { type MascotMood } from './DotMascot'
 import IntroChat from './IntroChat'
-import MascotLeapOverlay, { type MascotLeapFlight } from './MascotLeapOverlay'
 import MilestonesPath from './MilestonesPath'
+import PipMiniChat from './PipMiniChat'
 import ReferencesDeck from './ReferencesDeck'
+import { type AssistantActionTarget, getPipHeroGreeting } from './portfolioAssistant'
 import { buildSearchIndex, type SearchMatch } from './search'
 import SidebarSearch from './SidebarSearch'
 
@@ -341,31 +342,70 @@ const themeOptions: ThemeOption[] = [
   },
 ]
 
-function ThemeControl({ value, onChange }: { value: ThemeId; onChange: (id: ThemeId) => void }) {
+function ThemeControl({
+  value,
+  onChange,
+}: {
+  value: ThemeId
+  onChange: (id: ThemeId) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const handleOutside = (event: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', handleOutside)
+    window.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutside)
+      window.removeEventListener('keydown', handleKey)
+    }
+  }, [open])
+
   return (
-    <div className="theme-control">
-      <span className="theme-heading">Theme</span>
-      <div className="theme-options" role="radiogroup" aria-label="Theme">
-        {themeOptions.map((option) => {
-          const isSelected = option.id === value
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              className={`theme-option ${isSelected ? 'active' : ''}`}
-              onClick={() => onChange(option.id)}
-            >
-              <span className="theme-option-label">{option.name}</span>
-              <span className="theme-swatches" aria-hidden="true">
-                <span className="theme-dot" style={{ backgroundColor: option.bg }} />
-                <span className="theme-dot" style={{ backgroundColor: option.text }} />
-              </span>
-            </button>
-          )
-        })}
-      </div>
+    <div ref={wrapRef} className={`theme-control ${open ? 'open' : ''}`}>
+      <button
+        type="button"
+        className={`theme-menu-trigger ${open ? 'active' : ''}`}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        Themes
+      </button>
+      {open && (
+        <div className="theme-options" role="radiogroup" aria-label="Themes">
+          {themeOptions.map((option) => {
+            const isSelected = option.id === value
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                className={`theme-option ${isSelected ? 'active' : ''}`}
+                onClick={() => {
+                  onChange(option.id)
+                  setOpen(false)
+                }}
+              >
+                <span className="theme-option-label">{option.name}</span>
+                <span className="theme-swatches" aria-hidden="true">
+                  <span className="theme-dot" style={{ backgroundColor: option.bg }} />
+                  <span className="theme-dot" style={{ backgroundColor: option.text }} />
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
@@ -375,17 +415,28 @@ function computeSafeSectionMascotPresent(
   current: boolean,
   vh: number,
   isMobile: boolean,
+  allowBottomRest = false,
 ): boolean {
   if (!el) return current
   const rect = el.getBoundingClientRect()
-  const topHide = isMobile ? 64 : 16
-  const topEnter = isMobile ? 70 : 28
-  const bottomHide = vh - 12
-  const bottomEnter = vh - 36
+  const topHide = isMobile ? 148 : Math.min(168, Math.round(vh * 0.2))
+  const topEnter = isMobile ? 172 : Math.min(196, Math.round(vh * 0.23))
+  const bottomHide = vh - (isMobile ? 96 : Math.min(116, Math.round(vh * 0.14)))
+  const bottomEnter = vh - (isMobile ? 124 : Math.min(144, Math.round(vh * 0.175)))
 
-  if (rect.top <= topHide || rect.bottom >= bottomHide) return false
-  if (rect.top >= topEnter && rect.bottom <= bottomEnter) return true
+  const effectiveTopHide = allowBottomRest ? (isMobile ? 80 : 28) : topHide
+  const effectiveTopEnter = allowBottomRest ? (isMobile ? 96 : 44) : topEnter
+
+  if (rect.top <= effectiveTopHide || rect.bottom >= bottomHide) return false
+  if (rect.top >= effectiveTopEnter && rect.bottom <= bottomEnter) return true
   return current
+}
+
+function getSystemThemeId(): ThemeId {
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return 'reading-at-night'
+  }
+  return 'just-white'
 }
 
 export default function App() {
@@ -395,7 +446,8 @@ export default function App() {
   const [active, setActive] = useState('intro')
   const [menuOpen, setMenuOpen] = useState(false)
   const [expandedMilestone, setExpandedMilestone] = useState<number | null>(null)
-  const [themeId, setThemeId] = useState<ThemeId>('just-white')
+  const [themeId, setThemeId] = useState<ThemeId>(() => getSystemThemeId())
+  const hasManualThemeRef = useRef(false)
   const [loaderKey, setLoaderKey] = useState(0)
   const [activeProject, setActiveProject] = useState<WorkProject | null>(() => (
     workProjects.find((project) => window.location.pathname.endsWith(`/work/${project.slug}`) || (project.slug === 'biek-biedronka' && window.location.pathname.endsWith('/work/retail-speed-logistics'))) ?? null
@@ -404,27 +456,30 @@ export default function App() {
   const [requestedReference, setRequestedReference] = useState<{ name: string; nonce: number } | null>(null)
   const [highlightedSearchId, setHighlightedSearchId] = useState<string | null>(null)
   const [pendingScrollTarget, setPendingScrollTarget] = useState<{ searchId: string; isAccordion: boolean; nonce: number } | null>(null)
+  const [introHeroMood, setIntroHeroMood] = useState<MascotMood>('invite')
+  const [introPipNudged, setIntroPipNudged] = useState(false)
   const [introMascotPresent, setIntroMascotPresent] = useState(true)
-  const [introMascotIsBelow, setIntroMascotIsBelow] = useState(false)
   const [workMascotPresent, setWorkMascotPresent] = useState(false)
+  const [workDockMascotPresent, setWorkDockMascotPresent] = useState(false)
+  const [aboutMascotPresent, setAboutMascotPresent] = useState(false)
+  const [milestonesMascotPresent, setMilestonesMascotPresent] = useState(false)
+  const [referencesMascotPresent, setReferencesMascotPresent] = useState(false)
   const [contactMascotPresent, setContactMascotPresent] = useState(false)
-  const [leapFlight, setLeapFlight] = useState<MascotLeapFlight | null>(null)
+  const [pipChatOpen, setPipChatOpen] = useState(false)
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false)
   const workSectionRef = useRef<HTMLElement>(null)
   const contactSectionRef = useRef<HTMLElement>(null)
+  const introChatInputRef = useRef<HTMLInputElement>(null)
+  const introPipNudgeTimerRef = useRef<number | undefined>(undefined)
   const introMascotRef = useRef<HTMLDivElement>(null)
   const workMascotRef = useRef<HTMLDivElement>(null)
+  const lastWorkRowRef = useRef<HTMLElement>(null)
+  const aboutMascotRef = useRef<HTMLDivElement>(null)
+  const milestonesMascotRef = useRef<HTMLDivElement>(null)
+  const referencesMascotRef = useRef<HTMLDivElement>(null)
   const contactMascotRef = useRef<HTMLDivElement>(null)
-  const introMascotIsBelowRef = useRef(introMascotIsBelow)
-  introMascotIsBelowRef.current = introMascotIsBelow
-  const introPresentRef = useRef(true)
-  const workPresentRef = useRef(false)
-  const leapIdRef = useRef(0)
-
-  const handleLeapComplete = useCallback((flightId: number) => {
-    setLeapFlight((current) => (current?.id === flightId ? null : current))
-  }, [])
   const palette = useMemo(() => themeOptions.find((option) => option.id === themeId) ?? themeOptions[1], [themeId])
+  const pipHeroGreeting = useMemo(() => getPipHeroGreeting(), [])
   const searchEntries = useMemo(
     () =>
       buildSearchIndex({
@@ -497,7 +552,7 @@ export default function App() {
 
   useEffect(() => {
     if (activeProject) {
-      setLeapFlight(null)
+      setPipChatOpen(false)
       return
     }
     let rafId = 0
@@ -506,97 +561,56 @@ export default function App() {
       rafId = 0
       const vh = window.innerHeight || 800
       const isMobile = window.innerWidth <= 800
-      const topHide = isMobile ? 64 : 16
-      const topEnter = isMobile ? 70 : 28
+      const topHideIntro = isMobile ? 84 : 52
+      const topEnterIntro = isMobile ? 92 : 62
+      const topHideSection = isMobile ? 148 : Math.min(168, Math.round(vh * 0.2))
+      const bottomEnterSection = vh - (isMobile ? 124 : Math.min(144, Math.round(vh * 0.175)))
       const workEl = workSectionRef.current
       const introAnchorRect = introMascotRef.current?.getBoundingClientRect()
       const workMascotRect = workMascotRef.current?.getBoundingClientRect()
+      const lastWorkRowRect = lastWorkRowRef.current?.getBoundingClientRect()
+      const aboutMascotRect = aboutMascotRef.current?.getBoundingClientRect()
       const workTop = workEl ? workEl.getBoundingClientRect().top : vh
-      const atTop = window.scrollY <= 24
+      const atTop = window.scrollY <= 14
 
-      const prevIntro = introPresentRef.current
-      const prevWork = workPresentRef.current
-      let nextIntro = prevIntro
-      let nextWork = prevWork
+      setIntroMascotPresent((current) => {
+        if (atTop) return true
+        if ((introAnchorRect && introAnchorRect.top <= topHideIntro) || workTop <= vh * 0.86) {
+          return false
+        }
+        if ((!introAnchorRect || introAnchorRect.top >= topEnterIntro) && workTop >= vh * 0.92) {
+          return true
+        }
+        return current
+      })
 
-      if (introMascotIsBelowRef.current) {
-        const workSafeVisible = Boolean(
+      setWorkMascotPresent((current) => {
+        if (atTop || workTop > vh * 0.9) return false
+        return computeSafeSectionMascotPresent(workMascotRef.current, current, vh, isMobile)
+      })
+
+      const shouldDockInWork = Boolean(
+        !atTop &&
           workMascotRect &&
-            workMascotRect.top >= topEnter &&
-            workMascotRect.bottom <= vh - 24,
-        )
-        const workOffTop = Boolean(workMascotRect && workMascotRect.top <= topHide)
-        const introOffTop = Boolean(introAnchorRect && introAnchorRect.top <= topHide)
+          workMascotRect.top <= topHideSection &&
+          lastWorkRowRect &&
+          lastWorkRowRect.bottom > vh * 0.52 &&
+          (!aboutMascotRect || aboutMascotRect.bottom > bottomEnterSection),
+      )
+      setWorkDockMascotPresent(shouldDockInWork)
 
-        if (workSafeVisible && !atTop) {
-          nextIntro = false
-          nextWork = true
-        } else if (workOffTop) {
-          nextIntro = false
-          nextWork = false
-        } else if (!workMascotRect || workMascotRect.bottom >= vh - 12 || atTop) {
-          nextWork = false
-          if (atTop) {
-            nextIntro = true
-          } else if (introAnchorRect) {
-            if (introOffTop || introAnchorRect.bottom >= vh - 12) nextIntro = false
-            else if (introAnchorRect.top >= topEnter && introAnchorRect.bottom <= vh - 36) nextIntro = true
-          }
-        }
-
-        if (prevIntro && !nextIntro && !prevWork && nextWork) {
-          const fromBtn = introMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
-          const toBtn = workMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
-          if (
-            fromBtn &&
-            toBtn &&
-            introAnchorRect &&
-            introAnchorRect.bottom >= -120 &&
-            workMascotRect &&
-            workMascotRect.top <= vh + 120
-          ) {
-            const flightId = ++leapIdRef.current
-            setLeapFlight({ id: flightId, direction: 'to-work', fromEl: fromBtn, toEl: toBtn })
-          }
-        } else if (!prevIntro && nextIntro && prevWork && !nextWork) {
-          const fromBtn = workMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
-          const toBtn = introMascotRef.current?.querySelector<HTMLElement>('.intro-mascot-dot-btn')
-          if (
-            fromBtn &&
-            toBtn &&
-            workMascotRect &&
-            workMascotRect.top <= vh + 120 &&
-            introAnchorRect &&
-            introAnchorRect.bottom >= -120
-          ) {
-            const flightId = ++leapIdRef.current
-            setLeapFlight({ id: flightId, direction: 'to-intro', fromEl: fromBtn, toEl: toBtn })
-          }
-        }
-      } else {
-        if (workEl || introAnchorRect) {
-          if (atTop) {
-            nextIntro = true
-          } else if ((introAnchorRect && introAnchorRect.top <= topHide) || workTop <= vh * 0.88) {
-            nextIntro = false
-          } else if ((!introAnchorRect || introAnchorRect.top >= topEnter) && workTop >= vh * 0.93) {
-            nextIntro = true
-          }
-        }
-
-        if (atTop || workTop > vh * 0.9) {
-          nextWork = false
-        } else {
-          nextWork = computeSafeSectionMascotPresent(workMascotRef.current, prevWork, vh, isMobile)
-        }
-      }
-
-      introPresentRef.current = nextIntro
-      workPresentRef.current = nextWork
-      setIntroMascotPresent(nextIntro)
-      setWorkMascotPresent(nextWork)
+      setAboutMascotPresent((current) => {
+        if (shouldDockInWork) return false
+        return computeSafeSectionMascotPresent(aboutMascotRef.current, current, vh, isMobile)
+      })
+      setMilestonesMascotPresent((current) =>
+        computeSafeSectionMascotPresent(milestonesMascotRef.current, current, vh, isMobile),
+      )
+      setReferencesMascotPresent((current) =>
+        computeSafeSectionMascotPresent(referencesMascotRef.current, current, vh, isMobile),
+      )
       setContactMascotPresent((current) =>
-        computeSafeSectionMascotPresent(contactMascotRef.current, current, vh, isMobile),
+        computeSafeSectionMascotPresent(contactMascotRef.current, current, vh, isMobile, true),
       )
     }
 
@@ -631,6 +645,31 @@ export default function App() {
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [cvPreviewOpen])
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
+    if (!media) return
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (hasManualThemeRef.current) return
+      setThemeId(event.matches ? 'reading-at-night' : 'just-white')
+    }
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = palette.bg
+    document.body.style.backgroundColor = palette.bg
+    document.documentElement.style.colorScheme = palette.isLight ? 'light' : 'dark'
+  }, [palette])
+
+  useEffect(() => {
+    return () => {
+      if (introPipNudgeTimerRef.current !== undefined) {
+        window.clearTimeout(introPipNudgeTimerRef.current)
+      }
+    }
+  }, [])
 
   const openProject = (project: WorkProject, options?: { skipLoader?: boolean }) => {
     const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
@@ -793,10 +832,10 @@ export default function App() {
             ? <button className="back-to-main" onClick={() => goTo('intro')}><span aria-hidden="true">←</span> Back to main page</button>
             : sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
         </nav>
-        <SidebarSearch entries={searchEntries} onSelectMatch={handleSelectSearchMatch} />
         <ThemeControl
           value={themeId}
           onChange={(nextId) => {
+            hasManualThemeRef.current = true
             const nextTheme = themeOptions.find((option) => option.id === nextId)
             trackEvent('theme_change', {
               theme_id: nextId,
@@ -805,6 +844,7 @@ export default function App() {
             setThemeId(nextId)
           }}
         />
+        <SidebarSearch entries={searchEntries} onSelectMatch={handleSelectSearchMatch} />
       </aside>
 
       <main className={activeProject ? 'project-main' : ''}>
@@ -894,6 +934,30 @@ export default function App() {
         <>
         <section id="intro" className="intro reveal">
           <h1 className="sr-only">Agnieszka Malik (Aga Malik) — Senior Product Designer Portfolio</h1>
+          <div ref={introMascotRef} className="intro-hero-pip">
+            <DotMascot
+              mood={introHeroMood}
+              isBelow={false}
+              isPresent={introMascotPresent}
+              copyVariant={introPipNudged ? 'hint' : 'hero'}
+              customPrompt={
+                introPipNudged
+                  ? 'The chat box is right below — ask there! Anywhere else you spot me on the page, click me to ask directly.'
+                  : pipHeroGreeting
+              }
+              onPoke={() => {
+                setIntroPipNudged(true)
+                if (introPipNudgeTimerRef.current !== undefined) {
+                  window.clearTimeout(introPipNudgeTimerRef.current)
+                }
+                introPipNudgeTimerRef.current = window.setTimeout(() => {
+                  setIntroPipNudged(false)
+                  introPipNudgeTimerRef.current = undefined
+                }, 5500)
+                introChatInputRef.current?.focus({ preventScroll: true })
+              }}
+            />
+          </div>
           <IntroChat
             audiences={audiences}
             audienceCopy={audienceCopy}
@@ -902,11 +966,8 @@ export default function App() {
             instantRevealNonce={introInstantNonce}
             highlightedSearchId={highlightedSearchId}
             searchEntries={searchEntries}
-            isMascotPresent={introMascotPresent}
-            mascotAnchorRef={introMascotRef}
-            mascotMotionStyleOverride={leapFlight ? 'leap-bridge' : null}
-            suppressMascotDot={Boolean(leapFlight)}
-            onMascotBelowChange={setIntroMascotIsBelow}
+            inputRef={introChatInputRef}
+            onMoodHintChange={setIntroHeroMood}
           />
         </section>
 
@@ -915,20 +976,15 @@ export default function App() {
           <div ref={workMascotRef} className="section-mascot-wrap work-mascot-wrap">
             <DotMascot
               mood="work"
-              motionStyle={leapFlight ? 'leap-bridge' : (introMascotIsBelow ? 'jump-land' : 'slide')}
-              suppressDot={Boolean(leapFlight)}
               isBelow={false}
               isPresent={workMascotPresent}
-              onScrollDown={() => {
-                workSectionRef.current
-                  ?.querySelector('.work-list')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }}
+              onPoke={() => setPipChatOpen(true)}
             />
           </div>
           <div className="work-list">
-            {workProjects.map((project) => (
+            {workProjects.map((project, index) => (
               <article
+                ref={index === workProjects.length - 1 ? lastWorkRowRef : undefined}
                 className={`work-showcase-row ${highlightedSearchId === `work:${project.slug}` ? 'search-target-flash' : ''}`}
                 key={project.slug}
                 data-search-id={`work:${project.slug}`}
@@ -955,6 +1011,14 @@ export default function App() {
         </section>
 
         <section id="about" className="reveal">
+          <div ref={aboutMascotRef} className="section-mascot-wrap">
+            <DotMascot
+              mood="silent"
+              isBelow={false}
+              isPresent={aboutMascotPresent}
+              onPoke={() => setPipChatOpen(true)}
+            />
+          </div>
           <h2 className="section-title beyond-title"><span className="beyond-title-word">Beyond</span> skills</h2>
           <p
             className={`beyond-intro ${highlightedSearchId === 'beyond:intro' ? 'search-target-flash' : ''}`}
@@ -981,6 +1045,14 @@ export default function App() {
         </section>
 
         <section id="background" className="reveal">
+          <div ref={milestonesMascotRef} className="section-mascot-wrap">
+            <DotMascot
+              mood="silent"
+              isBelow={false}
+              isPresent={milestonesMascotPresent}
+              onPoke={() => setPipChatOpen(true)}
+            />
+          </div>
           <MilestonesPath
             milestones={milestones}
             requestedMilestoneIndex={expandedMilestone}
@@ -989,6 +1061,14 @@ export default function App() {
         </section>
 
         <section id="references" className="reveal">
+          <div ref={referencesMascotRef} className="section-mascot-wrap">
+            <DotMascot
+              mood="silent"
+              isBelow={false}
+              isPresent={referencesMascotPresent}
+              onPoke={() => setPipChatOpen(true)}
+            />
+          </div>
           <ReferencesDeck
             quotes={quotes}
             requestedReference={requestedReference}
@@ -1007,11 +1087,7 @@ export default function App() {
               mood="contact"
               isBelow={false}
               isPresent={contactMascotPresent}
-              onScrollDown={() => {
-                contactSectionRef.current
-                  ?.querySelector('.contact-grid')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-              }}
+              onPoke={() => setPipChatOpen(true)}
             />
           </div>
           <div className="contact-grid">
@@ -1127,7 +1203,32 @@ export default function App() {
           </div>
         </div>
       )}
-      <MascotLeapOverlay flight={leapFlight} onComplete={handleLeapComplete} />
+      {!activeProject && (
+        <DotMascot
+          mood="silent"
+          isBelow={false}
+          isPresent={workDockMascotPresent}
+          className="pip-corner-dock"
+          onPoke={() => setPipChatOpen(true)}
+        />
+      )}
+      <PipMiniChat
+        isOpen={pipChatOpen}
+        onClose={() => setPipChatOpen(false)}
+        searchEntries={searchEntries}
+        onNavigate={(action: AssistantActionTarget) => {
+          if (action.type === 'project' && action.projectSlug) {
+            const proj = workProjects.find((p) => p.slug === action.projectSlug)
+            if (proj) {
+              openProject(proj)
+              return
+            }
+          }
+          if (action.sectionId) {
+            goTo(action.sectionId)
+          }
+        }}
+      />
     </div>
   )
 }

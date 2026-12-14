@@ -8,6 +8,7 @@ export type MascotMood =
   | 'scroll'
   | 'work'
   | 'contact'
+  | 'silent'
 type LeapPhase = 'idle' | 'fade-out' | 'exit' | 'enter' | 'hidden'
 export type MascotMotionStyle = 'slide' | 'jump-land' | 'jump-down' | 'leap-bridge'
 
@@ -20,19 +21,24 @@ interface DotMascotProps {
   isPresent?: boolean
   motionStyle?: MascotMotionStyle
   suppressDot?: boolean
+  copyVariant?: 'hint' | 'hero'
+  customPrompt?: string
+  className?: string
   containerRef?: React.RefObject<HTMLDivElement | null>
   anchorRef?: React.RefObject<HTMLDivElement | null>
   onPoke?: () => void
   onScrollDown?: () => void
 }
 
-function getPromptForMood(mood: MascotMood): string {
+function getPromptForMood(mood: MascotMood, customPrompt?: string): string {
+  if (customPrompt !== undefined) return customPrompt
+  if (mood === 'silent') return ''
   if (mood === 'thinking') return 'Putting thoughts together…'
   if (mood === 'happy') return 'Here’s the tailored version.'
   if (mood === 'scroll') return 'Scroll down to explore projects, milestones & more ↓'
   if (mood === 'work') return 'Here you’ll find Aga’s recent and most interesting projects ↓'
   if (mood === 'contact') return 'Thanks for scrolling all the way down! Ready to build something together? ↓'
-  return 'Welcome to Aga’s portfolio! Pick a perspective below — or ask a quick question.'
+  return 'Hi, I’m Pip! Welcome to Aga’s portfolio — choose a tailored intro below, or click on me anytime you spot me on the page to ask anything about Aga.'
 }
 
 function isDownwardGazeMood(mood: MascotMood): boolean {
@@ -57,6 +63,9 @@ export default function DotMascot({
   isPresent = true,
   motionStyle = 'slide',
   suppressDot = false,
+  copyVariant = 'hint',
+  customPrompt,
+  className,
   containerRef,
   anchorRef,
   onPoke,
@@ -69,7 +78,8 @@ export default function DotMascot({
   const [visualIsPresent, setVisualIsPresent] = useState(isPresent)
   const [phase, setPhase] = useState<LeapPhase>(isPresent ? 'idle' : 'hidden')
   const [activeMotionStyle, setActiveMotionStyle] = useState<MascotMotionStyle>(motionStyle)
-  const [displayedText, setDisplayedText] = useState(() => getPromptForMood(mood))
+  const [displayedCopyVariant, setDisplayedCopyVariant] = useState<'hint' | 'hero'>(copyVariant)
+  const [displayedText, setDisplayedText] = useState(() => getPromptForMood(mood, customPrompt))
   const [textOpacity, setTextOpacity] = useState(isPresent ? 1 : 0)
 
   const barRef = useRef<HTMLDivElement>(null)
@@ -87,23 +97,55 @@ export default function DotMascot({
   })
   const animTokenRef = useRef(0)
   const targetPromptRef = useRef('')
+  const copyVariantRef = useRef(copyVariant)
+  const textSwapTimerRef = useRef<number | undefined>(undefined)
   const motionStyleRef = useRef(motionStyle)
 
-  const targetPrompt = getPromptForMood(mood)
+  const targetPrompt = getPromptForMood(mood, customPrompt)
   targetPromptRef.current = targetPrompt
+  copyVariantRef.current = copyVariant
   motionStyleRef.current = motionStyle
   latestIsBelowRef.current = isBelow
   latestIsPresentRef.current = isPresent
   visualStateRef.current = { present: visualIsPresent, phase }
 
+  useEffect(() => {
+    return () => {
+      if (textSwapTimerRef.current !== undefined) window.clearTimeout(textSwapTimerRef.current)
+    }
+  }, [])
+
   // Sync prompt text and idle motion style cleanly without interrupting mid-flight animations
   useEffect(() => {
-    if (phase === 'idle' && visualIsPresent) {
-      setDisplayedText(targetPrompt)
+    if (phase !== 'idle' || !visualIsPresent) return
+    setActiveMotionStyle(motionStyle)
+
+    if (targetPrompt === displayedText && copyVariant === displayedCopyVariant) {
       setTextOpacity(1)
-      setActiveMotionStyle(motionStyle)
+      return
     }
-  }, [targetPrompt, motionStyle, phase, visualIsPresent])
+
+    if (textSwapTimerRef.current !== undefined) {
+      window.clearTimeout(textSwapTimerRef.current)
+      textSwapTimerRef.current = undefined
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion || !displayedText || !targetPrompt) {
+      setDisplayedText(targetPrompt)
+      setDisplayedCopyVariant(copyVariant)
+      setTextOpacity(1)
+      return
+    }
+
+    setTextOpacity(0)
+    textSwapTimerRef.current = window.setTimeout(() => {
+      textSwapTimerRef.current = undefined
+      setDisplayedText(targetPromptRef.current)
+      setDisplayedCopyVariant(copyVariantRef.current)
+      setTextOpacity(1)
+    }, 150)
+  }, [targetPrompt, copyVariant, motionStyle, phase, visualIsPresent, displayedText, displayedCopyVariant])
 
   // Synchronize optional container wrapper class cleanly whenever visualIsBelow changes
   useLayoutEffect(() => {
@@ -131,6 +173,7 @@ export default function DotMascot({
       setVisualIsBelow(latestIsBelowRef.current)
       setPhase(isPresent ? 'idle' : 'hidden')
       setDisplayedText(targetPromptRef.current)
+      setDisplayedCopyVariant(copyVariantRef.current)
       setTextOpacity(isPresent ? 1 : 0)
       return
     }
@@ -183,6 +226,7 @@ export default function DotMascot({
       visualIsBelowRef.current = latestIsBelowRef.current
       setVisualIsBelow(latestIsBelowRef.current)
       setDisplayedText(targetPromptRef.current)
+      setDisplayedCopyVariant(copyVariantRef.current)
       setTextOpacity(0)
       setPhase('enter')
 
@@ -191,6 +235,7 @@ export default function DotMascot({
           window.setTimeout(() => {
             if (token !== animTokenRef.current) return
             setDisplayedText(targetPromptRef.current)
+            setDisplayedCopyVariant(copyVariantRef.current)
             setTextOpacity(1)
           }, 490),
         )
@@ -198,6 +243,7 @@ export default function DotMascot({
           window.setTimeout(() => {
             if (token !== animTokenRef.current) return
             setDisplayedText(targetPromptRef.current)
+            setDisplayedCopyVariant(copyVariantRef.current)
             setTextOpacity(1)
             setPhase('idle')
           }, 740),
@@ -211,6 +257,7 @@ export default function DotMascot({
           window.setTimeout(() => {
             if (token !== animTokenRef.current) return
             setDisplayedText(targetPromptRef.current)
+            setDisplayedCopyVariant(copyVariantRef.current)
             setTextOpacity(1)
           }, textRevealDelay),
         )
@@ -219,6 +266,7 @@ export default function DotMascot({
           window.setTimeout(() => {
             if (token !== animTokenRef.current) return
             setDisplayedText(targetPromptRef.current)
+            setDisplayedCopyVariant(copyVariantRef.current)
             setTextOpacity(1)
             setPhase('idle')
           }, idleSettleDelay),
@@ -401,10 +449,10 @@ export default function DotMascot({
     trackEvent('mascot_interact', { mood, action: 'click' })
     winkTimerRef.current = window.setTimeout(() => setIsWinking(false), 620)
 
-    if (isSectionGuideMood(mood) && onScrollDown) {
-      onScrollDown()
-    } else if (onPoke) {
+    if (onPoke) {
       onPoke()
+    } else if (isSectionGuideMood(mood) && onScrollDown) {
+      onScrollDown()
     }
   }
 
@@ -420,10 +468,10 @@ export default function DotMascot({
   return (
     <div
       ref={setBarNodes}
-      className={`intro-mascot-bar ${visualIsBelow ? 'is-below' : 'is-above'} ${!visualIsPresent ? 'is-hidden' : ''}`}
+      className={`intro-mascot-bar ${visualIsBelow ? 'is-below' : 'is-above'} ${!visualIsPresent ? 'is-hidden' : ''} ${className ?? ''}`}
       aria-hidden={!visualIsPresent}
     >
-      <div className={`intro-mascot mood-${effectiveMood} phase-${phase} motion-${activeMotionStyle}`}>
+      <div className={`intro-mascot mood-${effectiveMood} phase-${phase} motion-${activeMotionStyle} ${displayedCopyVariant === 'hero' ? 'is-hero' : ''}`}>
         <div ref={figureRef} className="intro-mascot-figure">
           <button
             ref={bodyRef}
@@ -432,13 +480,15 @@ export default function DotMascot({
             tabIndex={visualIsPresent ? undefined : -1}
             onClick={handleMascotClick}
             aria-label={
-              mood === 'scroll'
-                ? 'Scroll down to see Recent projects and other sections'
-                : mood === 'work'
-                  ? 'Recent and most interesting projects'
-                  : isSectionGuideMood(mood)
-                    ? 'Focus current section'
-                    : 'Interactive chat dot mascot'
+              onPoke
+                ? 'Click Pip to ask a question about Aga'
+                : mood === 'scroll'
+                  ? 'Scroll down to see Recent projects and other sections'
+                  : mood === 'work'
+                    ? 'Recent and most interesting projects'
+                    : isSectionGuideMood(mood)
+                      ? 'Focus current section'
+                      : 'Pip — interactive portfolio companion'
             }
           >
             <svg
@@ -520,13 +570,17 @@ export default function DotMascot({
           <span className="intro-mascot-shadow" aria-hidden="true" />
         </div>
 
-        <div
-          className="intro-mascot-copy"
-          style={{ opacity: textOpacity }}
-          aria-live="polite"
-        >
-          <span className="intro-mascot-hint">{displayedText}</span>
-        </div>
+        {displayedText && (
+          <div
+            className={`intro-mascot-copy ${displayedCopyVariant === 'hero' ? 'is-hero' : ''}`}
+            style={{ opacity: textOpacity }}
+            aria-live="polite"
+          >
+            <span className={displayedCopyVariant === 'hero' ? 'intro-mascot-hero-text' : 'intro-mascot-hint'}>
+              {displayedText}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   )

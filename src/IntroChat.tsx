@@ -196,7 +196,9 @@ export default function IntroChat({
     const nextRemaining = Math.max(0, MAX_QUESTIONS - nextUsed)
     const language = reply.language ?? (reply.isPolish ? 'pl' : 'en')
     const isPolish = language === 'pl'
-    trackEvent('chat_question_submit', {
+    trackEvent('pip_message_sent', {
+      is_first_message: questionsUsed === 0,
+      chat_surface: 'intro',
       question_length: trimmed.length,
       questions_remaining: nextRemaining,
       language,
@@ -272,21 +274,36 @@ export default function IntroChat({
     limitNote = (
       <>
         Last question remaining (1 of 5) — after this, please browse the projects below or reach out at{' '}
-        <a href="mailto:agnieszka.w.malik@gmail.com">agnieszka.w.malik@gmail.com</a>.
+        <a
+          href="mailto:agnieszka.w.malik@gmail.com"
+          onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'intro_chat_note' })}
+        >
+          agnieszka.w.malik@gmail.com
+        </a>.
       </>
     )
   } else if (remaining === 0) {
     limitNote = (
       <>
         Question limit reached (5/5 for this visit). This chat is a quick intro—explore the case studies below or write to{' '}
-        <a href="mailto:agnieszka.w.malik@gmail.com">agnieszka.w.malik@gmail.com</a>.
+        <a
+          href="mailto:agnieszka.w.malik@gmail.com"
+          onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'intro_chat_note' })}
+        >
+          agnieszka.w.malik@gmail.com
+        </a>.
       </>
     )
   } else {
     limitNote = (
       <>
         {remaining} of {MAX_QUESTIONS} questions remaining — for deeper chats, feel free to reach out at{' '}
-        <a href="mailto:agnieszka.w.malik@gmail.com">agnieszka.w.malik@gmail.com</a>.
+        <a
+          href="mailto:agnieszka.w.malik@gmail.com"
+          onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'intro_chat_note' })}
+        >
+          agnieszka.w.malik@gmail.com
+        </a>.
       </>
     )
   }
@@ -336,8 +353,8 @@ export default function IntroChat({
                   type="button"
                   className="intro-chat-chip"
                   onClick={() => {
-                    trackEvent('chat_perspective_select', {
-                      audience: item,
+                    trackEvent('tailored_intro_select', {
+                      intro_type: item,
                       via: 'initial_options',
                     })
                     onSelectAudience(item)
@@ -394,8 +411,8 @@ export default function IntroChat({
                     className={`intro-chat-chip is-compact ${selectedAudience === item ? 'active' : ''}`}
                     aria-pressed={selectedAudience === item}
                     onClick={() => {
-                      trackEvent('chat_perspective_select', {
-                        audience: item,
+                      trackEvent('tailored_intro_select', {
+                        intro_type: item,
                         via: 'perspective_switch',
                       })
                       onSelectAudience(item)

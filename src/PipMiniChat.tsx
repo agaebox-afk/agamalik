@@ -46,6 +46,7 @@ interface ContextHelpConfig {
 const projectScopedFacts: Record<
   string,
   {
+    intro: string
     summary: string
     role: string
     outcomes: string
@@ -57,6 +58,8 @@ const projectScopedFacts: Record<
   }
 > = {
   'biek-biedronka': {
+    intro:
+      'You’re viewing Biek for Biedronka — a 0-to-1 express grocery delivery mobile app. Pick a topic below or ask me anything about this case study:',
     summary:
       'From Q4 2024 to Q3 2025, Aga was the founding Product Designer for Biek — an in-house 0-to-1 quick-commerce mobile app built for Biedronka (Poland’s largest retail network) to move off a third-party platform and support express urban grocery delivery.',
     role:
@@ -73,6 +76,8 @@ const projectScopedFacts: Record<
     },
   },
   'ai-painter-assistant': {
+    intro:
+      'You’re viewing AI Painter Assistant — discovery and PoC validation for a RAG-based contractor co-pilot. Pick a topic below or ask me anything about this case study:',
     summary:
       'Aga led product discovery, research, and PoC validation for an AI technical co-pilot built for professional painting contractors — grounded in verified technical documentation (RAG) rather than a generic chat wrapper.',
     role:
@@ -89,6 +94,8 @@ const projectScopedFacts: Record<
     },
   },
   'lufthansa-live-activities': {
+    intro:
+      'You’re viewing Lufthansa Live Activities — real-time flight updates across iOS Lock Screen, Dynamic Island, Android Widgets, and Apple Watch. Pick a topic below or ask me anything about this case study:',
     summary:
       'Aga designed real-time flight companions across iOS Lock Screen Live Activities, Dynamic Island, Android Widgets, and Apple Watch to reduce travel anxiety and eliminate constant app checking at airports.',
     role:
@@ -105,6 +112,8 @@ const projectScopedFacts: Record<
     },
   },
   'lufthansa-baggage-reporting': {
+    intro:
+      'You’re viewing Lufthansa Baggage Reporting — a calmer self-service delayed-baggage flow for Lufthansa Group carriers. Pick a topic below or ask me anything about this case study:',
     summary:
       'At Lufthansa Group Digital Hangar, Aga redesigned the self-service delayed and lost baggage reporting flow to reduce passenger stress and make recovery steps transparent.',
     role:
@@ -121,6 +130,8 @@ const projectScopedFacts: Record<
     },
   },
   'macronutrient-tracker': {
+    intro:
+      'You’re viewing MakroMapa — a 0-to-1 restaurant nutrition app co-founded by Aga. Pick a topic below or ask me anything about this case study:',
     summary:
       'MakroMapa was a 0-to-1 nutrition-tracking app built by Aga and her husband for the Polish market to solve estimating macros while eating out.',
     role:
@@ -138,9 +149,14 @@ const projectScopedFacts: Record<
   },
 }
 
+function getContextKey(context: PipChatContext): string {
+  return context.kind === 'project' ? `project:${context.slug}` : `section:${context.sectionId}`
+}
+
 function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
   if (context.kind === 'project') {
     const facts = projectScopedFacts[context.slug] ?? {
+      intro: `You’re viewing “${context.eyebrow}”. Pick a quick topic below or ask me anything about this case study:`,
       summary: `I can summarize the problem, scope, and deliverables inside ${context.eyebrow}.`,
       role: `Ask about Aga’s specific role, research, or handoff collaboration on ${context.eyebrow}.`,
       outcomes: `Ask about the outcomes and impact achieved on ${context.eyebrow}.`,
@@ -148,7 +164,7 @@ function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
 
     return {
       headerLabel: `Pip · ${context.eyebrow}`,
-      greeting: `Reading “${context.eyebrow}”? Ask about this case study specifically — pick a topic below or type your own question:`,
+      greeting: facts.intro,
       suggestions: [
         { topicId: 'project-summary', label: 'Project overview', answer: facts.summary },
         { topicId: 'project-role', label: 'Aga’s role & process', answer: facts.role },
@@ -162,7 +178,7 @@ function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
       return {
         headerLabel: 'Pip · Recent projects',
         greeting:
-          'Browsing Aga’s projects? Pick a question about the case studies here — or ask which project fits your team best:',
+          'You’re in Recent projects — Aga’s selected mobile, aviation, q-commerce, and AI case studies. Pick a highlight below or ask me anything about her projects:',
         suggestions: [
           {
             topicId: 'work-qcommerce',
@@ -189,7 +205,7 @@ function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
       return {
         headerLabel: 'Pip · Beyond skills',
         greeting:
-          'Looking at Beyond skills? Pick any of Aga’s 3 core principles below for the real examples behind it:',
+          'You’re in Beyond skills — how Aga frames problems, uses evidence, and applies AI with judgment. Pick one of her 3 principles below or ask me how she works:',
         suggestions: [
           {
             topicId: 'beyond-question',
@@ -215,7 +231,7 @@ function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
       return {
         headerLabel: 'Pip · Lifetime milestones',
         greeting:
-          'Exploring Aga’s timeline? Ask about any stage of her progression from architecture to Product Design, aviation, q-commerce, and AI:',
+          'You’re in Lifetime milestones — Aga’s progression from architecture to Product Design, aviation, q-commerce, and AI. Pick a chapter below or ask about her path:',
         suggestions: [
           {
             topicId: 'ms-pivot',
@@ -241,7 +257,7 @@ function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
       return {
         headerLabel: 'Pip · References',
         greeting:
-          'Reading the 10 colleague recommendations? Ask what engineers, researchers, or Client Partners specifically emphasize about Aga:',
+          'You’re in References — 10 recommendations from teammates, engineers, researchers, and Client Partners. Pick a group below or ask what collaborators say about Aga:',
         suggestions: [
           {
             topicId: 'ref-partners',
@@ -267,7 +283,7 @@ function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
       return {
         headerLabel: 'Pip · Contact',
         greeting:
-          'Ready to connect with Aga? Check her current status, setup preferences, or preview her CV right here:',
+          'You’re in Contact — ready to talk roles, availability, or CV? Pick a quick option below or ask me anything about reaching out to Aga:',
         suggestions: [
           {
             topicId: 'contact-status',
@@ -347,7 +363,8 @@ export default function PipMiniChat({
   onOpenCvPreview,
 }: PipMiniChatProps) {
   const [questionInput, setQuestionInput] = useState('')
-  const [qaItems, setQaItems] = useState<PipQAItem[]>([])
+  const [threadsByContext, setThreadsByContext] = useState<Record<string, PipQAItem[]>>({})
+  const [lastLanguage, setLastLanguage] = useState<AssistantLanguage>('en')
   const [qaTypingId, setQaTypingId] = useState<number | null>(null)
   const [qaVisibleWords, setQaVisibleWords] = useState<number>(Infinity)
   const [questionsUsed, setQuestionsUsed] = useState<number>(() => {
@@ -362,10 +379,21 @@ export default function PipMiniChat({
 
   const bodyRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const contextKey = getContextKey(context)
+  const qaItems = threadsByContext[contextKey] ?? []
   const helpConfig = getContextHelpConfig(context)
 
   const latestQa = qaItems[qaItems.length - 1]
   const latestQaWords = latestQa ? latestQa.answer.split(/(\s+)/) : []
+
+  useEffect(() => {
+    setQaTypingId(null)
+    setQaVisibleWords(Infinity)
+    setQuestionInput('')
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0
+    }
+  }, [contextKey])
 
   useEffect(() => {
     if (!isOpen) return
@@ -417,16 +445,23 @@ export default function PipMiniChat({
     }
   }, [latestQa?.id])
 
+  const remaining = Math.max(0, MAX_PIP_QUESTIONS - questionsUsed)
+  const isLatestSettled =
+    !latestQa || (qaTypingId !== latestQa.id && qaVisibleWords >= latestQaWords.length)
+  const showLimitReassurance = remaining === 0 && isLatestSettled
+
   useEffect(() => {
-    if (!isOpen || qaItems.length === 0) return
+    if (!isOpen) return
     const body = bodyRef.current
     if (!body) return
+    if (qaItems.length === 0) {
+      body.scrollTop = 0
+      return
+    }
     body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' })
-  }, [isOpen, qaItems.length, qaTypingId, qaVisibleWords])
+  }, [isOpen, contextKey, qaItems.length, qaTypingId, qaVisibleWords, showLimitReassurance])
 
   if (!isOpen) return null
-
-  const remaining = Math.max(0, MAX_PIP_QUESTIONS - questionsUsed)
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -448,13 +483,17 @@ export default function PipMiniChat({
     const nextRemaining = Math.max(0, MAX_PIP_QUESTIONS - nextUsed)
     const language = reply.language ?? (reply.isPolish ? 'pl' : 'en')
 
-    trackEvent('pip_question_submit', {
+    trackEvent('pip_message_sent', {
+      is_first_message: questionsUsed === 0,
+      chat_surface: 'popover',
+      context_id: context.kind === 'project' ? context.slug : context.sectionId,
       question_length: trimmed.length,
       questions_remaining: nextRemaining,
       language,
       needs_confirmation: Boolean(reply.needsConfirmation),
     })
 
+    setLastLanguage(language)
     setQuestionsUsed(nextUsed)
     try {
       window.sessionStorage.setItem(PIP_STORAGE_KEY, String(nextUsed))
@@ -462,18 +501,19 @@ export default function PipMiniChat({
       // ignore storage failure
     }
 
-    setQaItems((prev) => [
+    const newItem: PipQAItem = {
+      id: Date.now(),
+      question: trimmed,
+      answer: reply.text,
+      suggestions: reply.needsConfirmation ? reply.suggestions : undefined,
+      action: reply.action,
+      isPolish: language === 'pl',
+      language,
+    }
+    setThreadsByContext((prev) => ({
       ...prev,
-      {
-        id: Date.now(),
-        question: trimmed,
-        answer: reply.text,
-        suggestions: reply.needsConfirmation ? reply.suggestions : undefined,
-        action: reply.action,
-        isPolish: language === 'pl',
-        language,
-      },
-    ])
+      [contextKey]: [...(prev[contextKey] ?? []), newItem],
+    }))
     setQuestionInput('')
   }
 
@@ -491,19 +531,22 @@ export default function PipMiniChat({
       label: suggestion.label,
       language: resolvedLang,
     })
-    setQaItems((prev) => [
-      ...prev.map((item) =>
-        item.id === turnId ? { ...item, resolvedTopic: suggestion.label } : item,
-      ),
-      {
-        id: Date.now(),
-        question: suggestion.label,
-        answer,
-        action,
-        isPolish: resolvedLang === 'pl',
-        language: resolvedLang,
-      },
-    ])
+    setThreadsByContext((prev) => ({
+      ...prev,
+      [contextKey]: [
+        ...(prev[contextKey] ?? []).map((item) =>
+          item.id === turnId ? { ...item, resolvedTopic: suggestion.label } : item,
+        ),
+        {
+          id: Date.now(),
+          question: suggestion.label,
+          answer,
+          action,
+          isPolish: resolvedLang === 'pl',
+          language: resolvedLang,
+        },
+      ],
+    }))
   }
 
   const handleQuickContextTopic = (suggestion: PipQuickSuggestion) => {
@@ -524,27 +567,54 @@ export default function PipMiniChat({
       topic_id: suggestion.topicId,
     })
 
-    setQaItems((prev) => [
+    setThreadsByContext((prev) => ({
       ...prev,
-      {
-        id: Date.now(),
-        question: suggestion.label,
-        answer,
-        action,
-        isPolish: false,
-        language: 'en',
-      },
-    ])
+      [contextKey]: [
+        ...(prev[contextKey] ?? []),
+        {
+          id: Date.now(),
+          question: suggestion.label,
+          answer,
+          action,
+          isPolish: false,
+          language: 'en',
+        },
+      ],
+    }))
   }
+
+  const isPolishSession = lastLanguage === 'pl'
+  const limitReassuranceText = isPolishSession
+    ? 'Wykorzystałeś już limit 5 własnych pytań do Pipa w tej sesji karty — spokojnie! Limit resetuje się automatycznie po otwarciu nowej karty w przeglądarce lub przy kolejnej wizycie, a szybkie tematy powyżej nadal działają bez limitu. Jeśli chcesz dopytać o szczegóły, śmiało napisz do Agi na agnieszka.w.malik@gmail.com.'
+    : 'You’ve reached the 5-question limit for custom Pip questions in this tab session — no worries! The counter resets automatically when you open a new browser tab or start a fresh visit, and all the quick context buttons above still work anytime. For deeper questions or a direct chat with Aga, feel free to email agnieszka.w.malik@gmail.com.'
 
   let limitNote: React.ReactNode
   if (remaining === 0) {
-    limitNote = (
+    limitNote = isPolishSession ? (
       <>
-        Question limit reached (5/5 for this visit). Write to{' '}
-        <a href="mailto:agnieszka.w.malik@gmail.com">agnieszka.w.malik@gmail.com</a>.
+        Limit 5/5 pytań osiągnięty · odnawia się w nowej karcie — napisz na{' '}
+        <a
+          href="mailto:agnieszka.w.malik@gmail.com"
+          onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'pip_chat_note' })}
+        >
+          agnieszka.w.malik@gmail.com
+        </a>.
+      </>
+    ) : (
+      <>
+        5 of 5 used · Resets in a new browser tab or fresh visit — or email{' '}
+        <a
+          href="mailto:agnieszka.w.malik@gmail.com"
+          onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'pip_chat_note' })}
+        >
+          agnieszka.w.malik@gmail.com
+        </a>.
       </>
     )
+  } else if (remaining === 1) {
+    limitNote = isPolishSession
+      ? 'Pozostało 1 z 5 pytań do Pipa · odnawia się automatycznie w nowej karcie'
+      : '1 of 5 Pip questions remaining · resets automatically in a new tab or visit'
   } else {
     limitNote = `${remaining} of ${MAX_PIP_QUESTIONS} Pip questions remaining`
   }
@@ -685,6 +755,14 @@ export default function PipMiniChat({
               </div>
             )
           })}
+          {showLimitReassurance && (
+            <div className="intro-chat-message is-assistant" role="status">
+              <span className="intro-chat-sender">Pip</span>
+              <div className="intro-chat-bubble pip-chat-limit-bubble">
+                <p>{renderRichAssistantText(limitReassuranceText)}</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="intro-chat-composer-wrap">
@@ -695,7 +773,13 @@ export default function PipMiniChat({
               className="intro-chat-input"
               value={questionInput}
               onChange={(event) => setQuestionInput(event.target.value)}
-              placeholder={remaining > 0 ? 'Ask Pip anything…' : 'Pip limit reached (5/5)'}
+              placeholder={
+                remaining > 0
+                  ? 'Ask Pip anything…'
+                  : isPolishSession
+                    ? 'Limit 5/5 pytań · odnawia się w nowej karcie'
+                    : '5/5 used · resets in a new tab or visit'
+              }
               aria-label="Ask Pip a question about Aga"
               disabled={remaining <= 0}
               maxLength={160}

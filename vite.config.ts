@@ -159,26 +159,24 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         }
 
         if (googleAnalyticsId) {
-          tags.push(
-            {
-              tag: 'script',
-              attrs: {
-                async: true,
-                src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
-              },
-              injectTo: 'head',
-            },
-            {
-              tag: 'script',
-              children: `
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', ${JSON.stringify(googleAnalyticsId)});
+          tags.push({
+            tag: 'script',
+            children: `
+  (function () {
+    var host = window.location.hostname;
+    if (host !== 'agamalik.pl' && host !== 'www.agamalik.pl') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ${JSON.stringify(googleAnalyticsId)};
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function gtag(){window.dataLayer.push(arguments);};
+    window.gtag('js', new Date());
+    window.gtag('config', ${JSON.stringify(googleAnalyticsId)}, { send_page_view: false });
+  })();
 `,
-              injectTo: 'head',
-            },
-          )
+            injectTo: 'head',
+          })
         }
 
         if (config.accessibility?.addBypassLinks) {

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { trackEvent } from './analytics'
 
 export function renderRichAssistantText(text: string): ReactNode {
   const regex = /(agnieszka\.w\.malik@gmail\.com|https:\/\/www\.linkedin\.com\/in\/agnieszka-malik\/)/g
@@ -7,14 +8,24 @@ export function renderRichAssistantText(text: string): ReactNode {
   return parts.map((part, index) => {
     if (part === 'agnieszka.w.malik@gmail.com') {
       return (
-        <a key={index} href="mailto:agnieszka.w.malik@gmail.com">
+        <a
+          key={index}
+          href="mailto:agnieszka.w.malik@gmail.com"
+          onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'chat_reply' })}
+        >
           {part}
         </a>
       )
     }
     if (part === 'https://www.linkedin.com/in/agnieszka-malik/') {
       return (
-        <a key={index} href={part} target="_blank" rel="noreferrer">
+        <a
+          key={index}
+          href={part}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackEvent('social_linkedin_click', { location: 'chat_reply' })}
+        >
           LinkedIn
         </a>
       )

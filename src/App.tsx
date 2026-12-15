@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { trackEvent } from './analytics'
+import { trackEvent, trackPageView } from './analytics'
 import { ArrowUpRight, CaseStudyView, assetUrl, getCaseStudySpec } from './caseStudies'
 import { ProjectClientLogo } from './ClientLogos'
 import BeyondSkillsDeck from './BeyondSkillsDeck'
@@ -148,6 +148,30 @@ const workProjects = [
 ]
 
 type WorkProject = (typeof workProjects)[number]
+
+const HOME_PAGE_TITLE = 'Agnieszka Malik (Aga Malik) — Product Designer'
+
+function getCaseStudyDisplayName(project: WorkProject): string {
+  switch (project.slug) {
+    case 'ai-painter-assistant':
+      return 'AI Painter Assistant'
+    case 'biek-biedronka':
+      return 'Biek for Biedronka'
+    case 'lufthansa-live-activities':
+      return 'Lufthansa Live Activities'
+    case 'lufthansa-baggage-reporting':
+      return 'Lufthansa Baggage Reporting'
+    case 'macronutrient-tracker':
+      return 'MakroMapa'
+    default:
+      return project.eyebrow
+  }
+}
+
+function getDocumentTitle(project: WorkProject | null): string {
+  if (!project) return HOME_PAGE_TITLE
+  return `${getCaseStudyDisplayName(project)} – Case Study | Aga Malik`
+}
 
 function ProjectIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
@@ -467,6 +491,7 @@ export default function App() {
   const introPipNudgeTimerRef = useRef<number | undefined>(undefined)
   const copyEmailTimerRef = useRef<number | undefined>(undefined)
   const pendingPopScrollYRef = useRef<number | null>(null)
+  const lastTrackedViewRef = useRef<string | null>(null)
   const introMascotRef = useRef<HTMLDivElement>(null)
   const workMascotRef = useRef<HTMLDivElement>(null)
   const aboutMascotRef = useRef<HTMLDivElement>(null)
@@ -540,6 +565,16 @@ export default function App() {
     window.addEventListener('popstate', syncProjectRoute)
     return () => window.removeEventListener('popstate', syncProjectRoute)
   }, [])
+
+  useEffect(() => {
+    const nextTitle = getDocumentTitle(activeProject)
+    document.title = nextTitle
+    const pagePath = `${window.location.pathname}${window.location.search}`
+    const viewKey = `${pagePath}::${nextTitle}`
+    if (lastTrackedViewRef.current === viewKey) return
+    lastTrackedViewRef.current = viewKey
+    trackPageView(nextTitle, pagePath)
+  }, [activeProject])
 
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>('.reveal')
@@ -686,6 +721,10 @@ export default function App() {
   }, [])
 
   const openContextualPip = (ctx: PipChatContext) => {
+    trackEvent('pip_chat_open', {
+      context_kind: ctx.kind,
+      context_id: ctx.kind === 'project' ? ctx.slug : ctx.sectionId,
+    })
     setPipChatContext(ctx)
     setPipChatOpen(true)
   }
@@ -712,7 +751,7 @@ export default function App() {
       }
     }
     if (copied) {
-      trackEvent('contact_link_click', { target: 'email_copy' })
+      trackEvent('contact_email_click', { method: 'copy_button', location: 'contact' })
       setEmailCopied(true)
       if (copyEmailTimerRef.current !== undefined) {
         window.clearTimeout(copyEmailTimerRef.current)
@@ -734,7 +773,11 @@ export default function App() {
       '',
       `${basePath}/work/${project.slug}`,
     )
-    trackEvent('project_open', { project_slug: project.slug, project_title: project.title })
+    trackEvent('case_study_open', {
+      project_name: getCaseStudyDisplayName(project),
+      project_slug: project.slug,
+      project_title: project.title,
+    })
     setActiveProject(project)
     setMenuOpen(false)
     if (!options?.skipLoader) {
@@ -1229,7 +1272,7 @@ export default function App() {
                 <a
                   className="contact-email-link"
                   href="mailto:agnieszka.w.malik@gmail.com"
-                  onClick={() => trackEvent('contact_link_click', { target: 'email' })}
+                  onClick={() => trackEvent('contact_email_click', { method: 'mailto', location: 'contact' })}
                 >
                   agnieszka.w.malik@gmail.com
                 </a>
@@ -1278,7 +1321,7 @@ export default function App() {
                   href="https://www.linkedin.com/in/agnieszka-malik/"
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => trackEvent('contact_link_click', { target: 'linkedin' })}
+                  onClick={() => trackEvent('social_linkedin_click', { location: 'contact' })}
                 >
                   LinkedIn<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
                 </a>
@@ -1329,7 +1372,7 @@ export default function App() {
                   href={assetUrl('/agnieszka-malik-cv.pdf')}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => trackEvent('contact_link_click', { target: 'cv_open_tab' })}
+                  onClick={() => trackEvent('cv_open_tab', { source: 'cv_preview_modal' })}
                 >
                   Open in tab<span className="link-arrow" aria-hidden="true"><ArrowUpRight /></span>
                 </a>

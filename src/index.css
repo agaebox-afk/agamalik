@@ -517,7 +517,7 @@ a:hover .link-arrow { transform: translate(2px, -2px); }
 .ai-accordion-panel-inner { overflow: hidden; min-height: 0; }
 .ai-accordion-content { padding: 22px 0 30px; border-top: 1px solid var(--border); }
 .ai-case-opening { max-width: none; }
-.ai-case-lead { margin: 0 0 24px; }
+.ai-case-lead { margin: 0 0 16px; }
 .ai-case-opening > p:not(.ai-case-lead) { max-width: none; margin: 0 0 14px; }
 .ai-case-copy { max-width: none; }
 .ai-case-copy p { max-width: none; margin: 0 0 16px; }
@@ -850,14 +850,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   letter-spacing: 0;
 }
 
-.site main .ai-case-lead,
-.site main .project-story-lead {
-  font-size: clamp(19px, 1.55vw, 24px);
-  line-height: 1.22;
-  letter-spacing: -.02em;
-  font-weight: 400;
-}
-
 .site main .audience-copy p {
   font-size: clamp(43.2px, 4.41vw, 70.2px);
   line-height: 1.03;
@@ -873,11 +865,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 @media (max-width: 800px) {
-  .site main .ai-case-lead,
-  .site main .project-story-lead {
-    font-size: clamp(19px, 1.55vw, 24px);
-  }
-
   .site main .audience-copy p {
     font-size: clamp(28.8px, 8.55vw, 41.4px);
   }

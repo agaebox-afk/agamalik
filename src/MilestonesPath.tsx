@@ -15,12 +15,13 @@ interface MilestonesPathProps {
 }
 
 function getShortPillLabel(item: MilestoneItem): string {
+  if (item.place) return item.place
   if (item.years.includes('2018')) return 'Architecture & Pivot'
-  if (item.years.includes('2021') && item.years.includes('2022')) return 'SYZYGY Warsaw'
-  if (item.years.includes('2022') && item.years.includes('2024')) return 'Lufthansa Group'
+  if (item.years.includes('2021') && item.years.includes('2022')) return 'Transition to Tech'
+  if (item.years.includes('2022') && item.years.includes('2024')) return 'Aviation & Systems'
   if (item.years.includes('2024') && item.years.includes('2025')) return 'Global Recognition'
   if (item.years.includes('2025')) return 'Q-commerce & AI'
-  return item.place || item.years
+  return item.years
 }
 
 export default function MilestonesPath({

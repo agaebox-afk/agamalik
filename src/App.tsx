@@ -6,7 +6,7 @@ import BeyondSkillsDeck from './BeyondSkillsDeck'
 import DotMascot, { type MascotMood } from './DotMascot'
 import IntroChat from './IntroChat'
 import MilestonesPath from './MilestonesPath'
-import PipMiniChat from './PipMiniChat'
+import PipMiniChat, { type PipChatContext } from './PipMiniChat'
 import ReferencesDeck from './ReferencesDeck'
 import { type AssistantActionTarget, getPipHeroGreeting } from './portfolioAssistant'
 import { buildSearchIndex, type SearchMatch } from './search'
@@ -53,6 +53,7 @@ const workProjects = [
     description: 'Professional painters were trapped in manual, error-prone workflows consuming up to 20% of their billable time; I led the discovery, UX research, requirements translation, and PoC validation for an AI co-pilot that automates quoting and delivers instant technical documentation.',
     image: assetUrl('/ai-painter-assistant-cover.jpg'),
     imageAlt: 'Painter measuring a wall and preparing a quote on a tablet',
+    heroPosition: 'center 22%',
     icons: ['sparkle', 'palette', 'phone'],
     detail: 'A technical co-pilot designed to give painting contractors reliable, product-specific guidance while they work. The discovery focused on understanding where manual processes create delays and risk, then translating verified technical information into a more useful on-site tool.',
     detailImages: [
@@ -63,16 +64,17 @@ const workProjects = [
   {
     slug: 'biek-biedronka',
     year: '2025',
-    eyebrow: 'Biek dla sieci Biedronka',
+    eyebrow: 'Biek for Biedronka',
     displayTitle: 'Biek: Designing for retail speed and complex logistics',
-    title: 'Biek dla sieci Biedronka: Designing for retail speed and complex logistics',
+    title: 'Biek for Biedronka: Designing for retail speed and complex logistics',
     category: 'Case study',
     undisclosed: false,
-    clientDisplay: 'Biek dla sieci Biedronka',
+    clientDisplay: 'Biek for Biedronka',
     tags: ['Biek', 'Biedronka', 'q-commerce', 'mobile app'],
     description: 'An in-house q-commerce mobile application (Biek) built for Biedronka, Poland’s largest retail network, to transition away from a third-party platform, establish full control over user data and promotions, and support high-frequency grocery delivery.',
     image: assetUrl('/retail-speed-logistics-cover.jpeg'),
     imageAlt: 'Biek courier delivering groceries on a scooter in the city',
+    heroPosition: 'center 22%',
     icons: ['store', 'bolt', 'phone'],
     detail: 'We designed Biek, a customer-facing mobile application tailored for high-frequency retail for Biedronka, establishing full control over the user shopping journey and setting the foundation for future international geographic expansion.',
     detailImages: [
@@ -93,6 +95,7 @@ const workProjects = [
     description: 'Reducing travel anxiety with real-time flight status updates on the Lock Screen.',
     image: assetUrl('/lufthansa-live-activities-cover.jpg'),
     imageAlt: 'Traveler checking flight updates on a phone in a Lufthansa airport lounge',
+    heroPosition: 'center 36%',
     icons: ['plane', 'suitcase', 'phone'],
     detail: 'A real-time travel companion bringing useful flight updates to the Lock Screen. By testing realistic journeys and airport conditions, the work explored how to provide timely gate and boarding information without asking travelers to repeatedly open the app.',
     detailImages: [
@@ -113,6 +116,7 @@ const workProjects = [
     description: 'Redesigning the baggage reporting flow to reduce travel stress.',
     image: assetUrl('/lufthansa-baggage-reporting-cover.jpg'),
     imageAlt: 'Family traveling through an airport with their luggage',
+    heroPosition: 'center 24%',
     icons: ['plane', 'suitcase', 'phone'],
     detail: 'A clearer baggage recovery experience for passengers dealing with lost luggage. User journey mapping and usability testing informed a redesigned reporting flow, making the process easier to follow and its status updates more transparent.',
     detailImages: [
@@ -133,6 +137,7 @@ const workProjects = [
     description: 'A nutrition-tracking app born from a personal frustration with estimating macros while eating out. I worked on UX/UI design, research, and promoting MakroMapa, gaining hands-on experience with interface patterns, component systems, and product validation.',
     image: assetUrl('/macronutrient-tracker-cover.jpg'),
     imageAlt: 'Two people reviewing a meal together at a restaurant',
+    heroPosition: 'center 24%',
     icons: ['phone', 'leaf', 'community'],
     detail: 'My husband and I built a restaurant macro tracker for the Polish market. He led Flutter development while I worked as a UX/UI designer, focusing on research, interface design, and promoting the app. Our promotional efforts grew an organic community of nearly 1,000 followers.',
     detailImages: [
@@ -167,7 +172,7 @@ function ProjectIcon({ name }: { name: string }) {
 const milestones = [
   {
     years: '2025 — 2026',
-    place: 'Warsaw / Remote',
+    place: 'Q-commerce & AI',
     title: 'Mastering the q-commerce area & AI innovation',
     achievements: [
       'Intensive AI capability growth.',
@@ -188,26 +193,26 @@ const milestones = [
   },
   {
     years: '2022 — 2024',
-    place: 'Lufthansa Group Digital Hangar',
-    title: 'Deep growth and key Lufthansa projects',
+    place: 'Aviation & Systems',
+    title: 'Deep growth on Lufthansa Group Digital Hangar projects',
     achievements: [
-      'Aligned a multi-carrier white-label design system.',
+      'Aligned a multi-carrier white-label design system across Lufthansa Group.',
       'Designed the iOS Live Activities integration.',
       'Created end-to-end self-service baggage reporting recovery flows.',
     ],
   },
   {
     years: '2021 — 2022',
-    place: 'SYZYGY Warsaw',
-    title: 'Formalizing the transition to tech',
+    place: 'Transition to Tech',
+    title: 'Formalizing the shift to Product Design',
     achievements: [
-      'Stepped decisively into dedicated Product Design.',
+      'Stepped decisively into dedicated Product Design at SYZYGY Warsaw.',
       'Applied architectural rigor and systemic design language to enterprise digital web and mobile ecosystems.',
     ],
   },
   {
     years: '2018 — 2021',
-    place: 'Architecture & Entrepreneurship',
+    place: 'Architecture & Pivot',
     title: 'Industry recognition and first pivot',
     achievements: [
       'Won 1st place in the national Mazda Design 2018 competition.',
@@ -271,6 +276,12 @@ const quotes: [string, string, string, string?][] = [
     'Weronika Jędrasik-Lasota',
     'Design System Specialist @ Allegro · Senior UI · WCAG',
     'https://www.linkedin.com/in/wero-lasota/',
+  ],
+  [
+    `Z Agnieszką pracowałam w SYZYGY Warsaw przy aplikacji mobilnej dla Lufthansa Group. Jako Client Partnerka budowałam ten zespół i przez blisko trzy lata obserwowałam, jak Aga bardzo szybko z projektantki stała się osobą, która współdecyduje o kierunku produktu.\n\nTak jak Aga wchodzi do pomieszczenia i od razu czuć jej energię, tak wchodzi w projekty i realnie je zmienia. Z perspektywy klienta i biznesu najbardziej ceniłam w niej to, że nigdy nie projektowała w oderwaniu od celów i nie szła na skróty. Zanim zaczęła projektować, upewniała się, że rozwiązujemy właściwy problem. Zawsze wiedziała, po co i dlaczego coś robi, co to da i jak to osiągnąć. Swobodnie prowadziła rozmowy i warsztaty z interesariuszami po stronie klienta, a klient ufał jej rekomendacjom. Można powierzyć jej całe, bardzo złożone obszary produktu i masz pewność, że są w dobrych rękach.\n\nAga świetnie posługuje się danymi. Nie ma danych? Postara się je zdobyć albo przekona cię, co warto sprawdzić, żeby podejmować lepsze decyzje. Z tą samą ciekawością sięga po nowe technologie, w tym AI, i od razu sprawdza, jak wykorzystać je w praktyce. Nie czeka na motywację - to ona jest motywacją.\n\nKażdemu zespołowi, który szuka seniorskiej projektantki, która nada kierunek działaniom, myślącej strategicznie, podejmującej decyzje w oparciu o dane i realnie wpływającej na produkt oraz biznes, polecam Agnieszkę z pełnym przekonaniem.`,
+    'Agata Kuich',
+    'IT Business Partner · Strategic Team Leader',
+    'https://www.linkedin.com/in/agata-kuich/',
   ],
   [
     `I had the great pleasure of working with Agnieszka on BIEK, an app developed for Biedronka. She is the kind of teammate who immediately elevates the quality of the entire project.\n\nHer exceptional initiative and strong sense of ownership stood out. Agnieszka never waited to be told what to do, she consistently went beyond her immediate responsibilities, proactively spotting opportunities for improvements, initiating meaningful discussions, teaming up to organize necessary workshops and proposing actionable, valuable solutions.\n\nAnother quality I particularly appreciated was her strong cross-disciplinary mindset and ability to connect the dots across Business, Product and Technology. She deeply understands the broader context of product development and consider different users' needs, then translates this into thoughtful, strategically sound and technically feasible design decisions.\n\nAs a technical contributor, I particularly appreciated the quality and thoughtfulness of the Design System Agnieszka co-authored for BIEK. It served as a rock-solid single source of truth, with carefully considered and thoroughly tested edge cases, as well as well-structured design data that made handoff and translation into code remarkably smooth. Her attention to detail and understanding of the mobile-specific guidelines made the collaboration between design and development genuinely effective.\n\nBeyond her craft, Agnieszka brought a benchmark level of professionalism, a collaborative mindset, and a genuine commitment to the quality of our work. I wholeheartedly recommend her to any ambitious team looking not only for a skilled design professional, but for someone who takes real initiative, thinks beyond her own discipline, and actively drives better products forward.`,
@@ -384,21 +395,34 @@ function computeSafeSectionMascotPresent(
   current: boolean,
   vh: number,
   isMobile: boolean,
-  allowBottomRest = false,
 ): boolean {
   if (!el) return current
   const rect = el.getBoundingClientRect()
-  const topHide = isMobile ? 148 : Math.min(168, Math.round(vh * 0.2))
-  const topEnter = isMobile ? 172 : Math.min(196, Math.round(vh * 0.23))
-  const bottomHide = vh - (isMobile ? 96 : Math.min(116, Math.round(vh * 0.14)))
-  const bottomEnter = vh - (isMobile ? 124 : Math.min(144, Math.round(vh * 0.175)))
+  const topHide = isMobile ? 78 : 20
+  const topEnter = isMobile ? 94 : 38
+  const bottomHide = vh - (isMobile ? 18 : 20)
+  const bottomEnter = vh - (isMobile ? 36 : 38)
 
-  const effectiveTopHide = allowBottomRest ? (isMobile ? 80 : 28) : topHide
-  const effectiveTopEnter = allowBottomRest ? (isMobile ? 96 : 44) : topEnter
-
-  if (rect.top <= effectiveTopHide || rect.bottom >= bottomHide) return false
-  if (rect.top >= effectiveTopEnter && rect.bottom <= bottomEnter) return true
+  if (rect.top <= topHide || rect.bottom >= bottomHide) return false
+  if (rect.top >= topEnter && rect.bottom <= bottomEnter) return true
   return current
+}
+
+function getCaseStudyPipIntro(slug: string): string {
+  switch (slug) {
+    case 'ai-painter-assistant':
+      return 'How discovery and verified RAG data cut contractor quoting from ~3 days to under 30 minutes ↓'
+    case 'biek-biedronka':
+      return 'Designing an in-house 0-to-1 quick-commerce mobile app built for express urban grocery delivery ↓'
+    case 'lufthansa-live-activities':
+      return 'Bringing calm, glanceable real-time flight updates straight to travelers’ Lock Screens ↓'
+    case 'lufthansa-baggage-reporting':
+      return 'Turning a stressful lost-luggage flow into a calmer, transparent self-service experience ↓'
+    case 'macronutrient-tracker':
+      return 'How a personal restaurant macro problem turned into a 0-to-1 mobile learning lab ↓'
+    default:
+      return 'Click me anytime for a quick summary or metrics from this case study ↓'
+  }
 }
 
 function getSystemThemeId(): ThemeId {
@@ -429,24 +453,28 @@ export default function App() {
   const [introPipNudged, setIntroPipNudged] = useState(false)
   const [introMascotPresent, setIntroMascotPresent] = useState(true)
   const [workMascotPresent, setWorkMascotPresent] = useState(false)
-  const [workDockMascotPresent, setWorkDockMascotPresent] = useState(false)
   const [aboutMascotPresent, setAboutMascotPresent] = useState(false)
   const [milestonesMascotPresent, setMilestonesMascotPresent] = useState(false)
   const [referencesMascotPresent, setReferencesMascotPresent] = useState(false)
   const [contactMascotPresent, setContactMascotPresent] = useState(false)
+  const [projectMascotPresent, setProjectMascotPresent] = useState(true)
+  const [sidebarOverHero, setSidebarOverHero] = useState(true)
   const [pipChatOpen, setPipChatOpen] = useState(false)
+  const [pipChatContext, setPipChatContext] = useState<PipChatContext>({ kind: 'section', sectionId: 'work' })
+  const [emailCopied, setEmailCopied] = useState(false)
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false)
-  const workSectionRef = useRef<HTMLElement>(null)
-  const contactSectionRef = useRef<HTMLElement>(null)
   const introChatInputRef = useRef<HTMLInputElement>(null)
   const introPipNudgeTimerRef = useRef<number | undefined>(undefined)
+  const copyEmailTimerRef = useRef<number | undefined>(undefined)
+  const pendingPopScrollYRef = useRef<number | null>(null)
   const introMascotRef = useRef<HTMLDivElement>(null)
   const workMascotRef = useRef<HTMLDivElement>(null)
-  const lastWorkRowRef = useRef<HTMLElement>(null)
   const aboutMascotRef = useRef<HTMLDivElement>(null)
   const milestonesMascotRef = useRef<HTMLDivElement>(null)
   const referencesMascotRef = useRef<HTMLDivElement>(null)
   const contactMascotRef = useRef<HTMLDivElement>(null)
+  const projectMascotRef = useRef<HTMLDivElement>(null)
+  const projectHeroRef = useRef<HTMLElement>(null)
   const palette = useMemo(() => themeOptions.find((option) => option.id === themeId) ?? themeOptions[1], [themeId])
   const pipHeroGreeting = useMemo(() => getPipHeroGreeting(), [])
   const searchEntries = useMemo(
@@ -471,6 +499,12 @@ export default function App() {
   )
 
   useLayoutEffect(() => {
+    if (pendingPopScrollYRef.current !== null && !pendingScrollTarget) {
+      const restoreY = pendingPopScrollYRef.current
+      pendingPopScrollYRef.current = null
+      window.scrollTo({ top: restoreY, behavior: 'instant' })
+      return
+    }
     if (activeProject && !pendingScrollTarget) {
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
@@ -498,7 +532,9 @@ export default function App() {
   }, [palette.bg])
 
   useEffect(() => {
-    const syncProjectRoute = () => {
+    const syncProjectRoute = (event: PopStateEvent) => {
+      const state = (event.state && typeof event.state === 'object' ? event.state : null) as { scrollY?: unknown } | null
+      pendingPopScrollYRef.current = typeof state?.scrollY === 'number' ? state.scrollY : null
       setActiveProject(workProjects.find((project) => window.location.pathname.endsWith(`/work/${project.slug}`) || (project.slug === 'biek-biedronka' && window.location.pathname.endsWith('/work/retail-speed-logistics'))) ?? null)
     }
     window.addEventListener('popstate', syncProjectRoute)
@@ -520,58 +556,41 @@ export default function App() {
   }, [activeProject])
 
   useEffect(() => {
-    if (activeProject) {
-      setPipChatOpen(false)
-      return
-    }
     let rafId = 0
 
     const evaluateMascots = () => {
       rafId = 0
       const vh = window.innerHeight || 800
       const isMobile = window.innerWidth <= 800
-      const topHideIntro = isMobile ? 84 : 52
-      const topEnterIntro = isMobile ? 92 : 62
-      const topHideSection = isMobile ? 148 : Math.min(168, Math.round(vh * 0.2))
-      const bottomEnterSection = vh - (isMobile ? 124 : Math.min(144, Math.round(vh * 0.175)))
-      const workEl = workSectionRef.current
+
+      if (activeProject) {
+        const heroRect = projectHeroRef.current?.getBoundingClientRect()
+        setProjectMascotPresent((current) =>
+          computeSafeSectionMascotPresent(projectMascotRef.current, current, vh, isMobile),
+        )
+        setSidebarOverHero(Boolean(!heroRect || heroRect.bottom > 78))
+        return
+      }
+
+      const topHideIntro = isMobile ? 78 : 20
+      const topEnterIntro = isMobile ? 94 : 38
       const introAnchorRect = introMascotRef.current?.getBoundingClientRect()
-      const workMascotRect = workMascotRef.current?.getBoundingClientRect()
-      const lastWorkRowRect = lastWorkRowRef.current?.getBoundingClientRect()
-      const aboutMascotRect = aboutMascotRef.current?.getBoundingClientRect()
-      const workTop = workEl ? workEl.getBoundingClientRect().top : vh
       const atTop = window.scrollY <= 14
 
       setIntroMascotPresent((current) => {
         if (atTop) return true
-        if ((introAnchorRect && introAnchorRect.top <= topHideIntro) || workTop <= vh * 0.86) {
-          return false
-        }
-        if ((!introAnchorRect || introAnchorRect.top >= topEnterIntro) && workTop >= vh * 0.92) {
-          return true
-        }
+        if (introAnchorRect && introAnchorRect.top <= topHideIntro) return false
+        if (!introAnchorRect || introAnchorRect.top >= topEnterIntro) return true
         return current
       })
 
       setWorkMascotPresent((current) => {
-        if (atTop || workTop > vh * 0.9) return false
+        if (atTop) return false
         return computeSafeSectionMascotPresent(workMascotRef.current, current, vh, isMobile)
       })
-
-      const shouldDockInWork = Boolean(
-        !atTop &&
-          workMascotRect &&
-          workMascotRect.top <= topHideSection &&
-          lastWorkRowRect &&
-          lastWorkRowRect.bottom > vh * 0.52 &&
-          (!aboutMascotRect || aboutMascotRect.bottom > bottomEnterSection),
+      setAboutMascotPresent((current) =>
+        computeSafeSectionMascotPresent(aboutMascotRef.current, current, vh, isMobile),
       )
-      setWorkDockMascotPresent(shouldDockInWork)
-
-      setAboutMascotPresent((current) => {
-        if (shouldDockInWork) return false
-        return computeSafeSectionMascotPresent(aboutMascotRef.current, current, vh, isMobile)
-      })
       setMilestonesMascotPresent((current) =>
         computeSafeSectionMascotPresent(milestonesMascotRef.current, current, vh, isMobile),
       )
@@ -579,8 +598,14 @@ export default function App() {
         computeSafeSectionMascotPresent(referencesMascotRef.current, current, vh, isMobile),
       )
       setContactMascotPresent((current) =>
-        computeSafeSectionMascotPresent(contactMascotRef.current, current, vh, isMobile, true),
+        computeSafeSectionMascotPresent(contactMascotRef.current, current, vh, isMobile),
       )
+    }
+
+    if (activeProject) {
+      setPipChatOpen(false)
+      setProjectMascotPresent(true)
+      setSidebarOverHero(true)
     }
 
     const handleScroll = () => {
@@ -654,12 +679,61 @@ export default function App() {
       if (introPipNudgeTimerRef.current !== undefined) {
         window.clearTimeout(introPipNudgeTimerRef.current)
       }
+      if (copyEmailTimerRef.current !== undefined) {
+        window.clearTimeout(copyEmailTimerRef.current)
+      }
     }
   }, [])
 
+  const openContextualPip = (ctx: PipChatContext) => {
+    setPipChatContext(ctx)
+    setPipChatOpen(true)
+  }
+
+  const handleCopyEmail = async () => {
+    const email = 'agnieszka.w.malik@gmail.com'
+    let copied = false
+    try {
+      await navigator.clipboard.writeText(email)
+      copied = true
+    } catch {
+      try {
+        const helper = document.createElement('textarea')
+        helper.value = email
+        helper.setAttribute('readonly', '')
+        helper.style.position = 'fixed'
+        helper.style.opacity = '0'
+        document.body.appendChild(helper)
+        helper.select()
+        copied = document.execCommand('copy')
+        helper.remove()
+      } catch {
+        copied = false
+      }
+    }
+    if (copied) {
+      trackEvent('contact_link_click', { target: 'email_copy' })
+      setEmailCopied(true)
+      if (copyEmailTimerRef.current !== undefined) {
+        window.clearTimeout(copyEmailTimerRef.current)
+      }
+      copyEmailTimerRef.current = window.setTimeout(() => {
+        setEmailCopied(false)
+        copyEmailTimerRef.current = undefined
+      }, 1800)
+    }
+  }
+
   const openProject = (project: WorkProject, options?: { skipLoader?: boolean }) => {
     const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
-    window.history.pushState({}, '', `${basePath}/work/${project.slug}`)
+    const currentState = (window.history.state && typeof window.history.state === 'object' ? window.history.state : {}) as Record<string, unknown>
+    const currentDepth = typeof currentState.portfolioDepth === 'number' ? currentState.portfolioDepth : 0
+    window.history.replaceState({ ...currentState, scrollY: window.scrollY }, '')
+    window.history.pushState(
+      { portfolioApp: true, portfolioDepth: currentDepth + 1 },
+      '',
+      `${basePath}/work/${project.slug}`,
+    )
     trackEvent('project_open', { project_slug: project.slug, project_title: project.title })
     setActiveProject(project)
     setMenuOpen(false)
@@ -667,6 +741,20 @@ export default function App() {
       setLoaderKey((key) => key + 1)
       setIsLoading(true)
     }
+  }
+
+  const navigateBackFromProject = () => {
+    if (activeProject) {
+      trackEvent('project_back_click', { project_slug: activeProject.slug })
+    }
+    setMenuOpen(false)
+    const state = (window.history.state && typeof window.history.state === 'object' ? window.history.state : null) as { portfolioDepth?: unknown } | null
+    const hasInAppDepth = typeof state?.portfolioDepth === 'number' && state.portfolioDepth > 0
+    if (hasInAppDepth || window.history.length > 1) {
+      window.history.back()
+      return
+    }
+    goTo('intro')
   }
 
   useEffect(() => {
@@ -779,7 +867,7 @@ export default function App() {
 
   return (
     <div
-      className="site"
+      className={`site ${activeProject ? 'is-project' : ''} ${activeProject && sidebarOverHero ? 'sidebar-over-hero' : ''}`}
       style={{
         '--bg': palette.bg,
         '--card': palette.card,
@@ -798,14 +886,49 @@ export default function App() {
       {isLoading && (
         <div key={loaderKey} className="page-loader" role="status" aria-label="Loading portfolio" style={{ backgroundColor: palette.bg }} />
       )}
-      <header className="mobile-bar">
-        <button className="wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
-          <span className="wordmark-mark">A</span>
-          <span className="wordmark-dot" aria-hidden="true" />
-          <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
-        </button>
-        <button className={`menu-button ${menuOpen ? 'open' : ''}`} aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><i /><i /></button>
+      <header className={`mobile-bar ${activeProject ? 'is-project-bar' : ''}`}>
+        {activeProject ? (
+          <>
+            <button
+              type="button"
+              className="mobile-back-arrow"
+              aria-label="Go back to previous page"
+              onClick={navigateBackFromProject}
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M15.5 10H4.5M9.5 5l-5 5 5 5" />
+              </svg>
+            </button>
+            <button className="wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
+              <span className="wordmark-mark">A</span>
+              <span className="wordmark-dot" aria-hidden="true" />
+              <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
+              <span className="wordmark-mark">A</span>
+              <span className="wordmark-dot" aria-hidden="true" />
+              <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
+            </button>
+            <button className={`menu-button ${menuOpen ? 'open' : ''}`} aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><i /><i /></button>
+          </>
+        )}
       </header>
+
+      {activeProject && (
+        <button
+          type="button"
+          className="project-back-arrow"
+          aria-label="Go back to previous page"
+          onClick={navigateBackFromProject}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M15.5 10H4.5M9.5 5l-5 5 5 5" />
+          </svg>
+        </button>
+      )}
 
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <button className="wordmark desktop-wordmark" aria-label="Agnieszka Malik (Aga Malik) — portfolio" onClick={() => goTo('intro')}>
@@ -813,43 +936,68 @@ export default function App() {
           <span className="wordmark-dot" aria-hidden="true" />
           <span className="wordmark-full" aria-hidden="true">ga Mal<span className="dotless-i">ı</span>k</span>
         </button>
-        <nav aria-label="Main navigation">
-          {activeProject
-            ? <button className="back-to-main" onClick={() => goTo('intro')}><span aria-hidden="true">←</span> Back to main page</button>
-            : sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
-        </nav>
-        <ThemeControl
-          value={themeId}
-          onChange={(nextId) => {
-            hasManualThemeRef.current = true
-            const nextTheme = themeOptions.find((option) => option.id === nextId)
-            trackEvent('theme_change', {
-              theme_id: nextId,
-              theme_label: nextTheme?.name ?? nextId,
-            })
-            setThemeId(nextId)
-          }}
-        />
-        <SidebarSearch entries={searchEntries} onSelectMatch={handleSelectSearchMatch} />
+        {!activeProject && (
+          <>
+            <nav aria-label="Main navigation">
+              {sections.map((id) => <button key={id} className={active === id ? 'active' : ''} onClick={() => goTo(id)}>{sectionLabels[id] ?? id[0].toUpperCase() + id.slice(1)}</button>)}
+            </nav>
+            <ThemeControl
+              value={themeId}
+              onChange={(nextId) => {
+                hasManualThemeRef.current = true
+                const nextTheme = themeOptions.find((option) => option.id === nextId)
+                trackEvent('theme_change', {
+                  theme_id: nextId,
+                  theme_label: nextTheme?.name ?? nextId,
+                })
+                setThemeId(nextId)
+              }}
+            />
+            <SidebarSearch entries={searchEntries} onSelectMatch={handleSelectSearchMatch} />
+          </>
+        )}
       </aside>
 
       <main className={activeProject ? 'project-main' : ''}>
         {activeProject ? (
           <section className="project-detail reveal visible">
             <header
+              ref={projectHeroRef}
               className={`project-hero ${highlightedSearchId === `project:${activeProject.slug}:hero` ? 'search-target-flash' : ''}`}
               data-search-id={`project:${activeProject.slug}:hero`}
             >
               <figure className="project-hero-image">
-                <img src={activeProject.image} alt={activeProject.imageAlt} />
+                <img
+                  className="project-hero-photo"
+                  src={activeProject.image}
+                  alt={activeProject.imageAlt}
+                  style={{ objectPosition: activeProject.heroPosition }}
+                />
               </figure>
-              <div className="project-detail-heading">
-                <span className="ui-label">{activeProject.year} · {activeProject.clientDisplay}</span>
-                {activeProject.undisclosed && <span className="undisclosed-label">Undisclosed</span>}
-                <h1>{activeProject.title}</h1>
-                <div className="project-tags">{activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              </div>
+              <span className="project-hero-logo">
+                <ProjectClientLogo slug={activeProject.slug} undisclosed={activeProject.undisclosed} />
+              </span>
             </header>
+            <div ref={projectMascotRef} className="section-mascot-wrap project-mascot-wrap">
+              <DotMascot
+                mood="invite"
+                isBelow={false}
+                isPresent={projectMascotPresent}
+                customPrompt={getCaseStudyPipIntro(activeProject.slug)}
+                onPoke={() =>
+                  openContextualPip({
+                    kind: 'project',
+                    slug: activeProject.slug,
+                    title: activeProject.title,
+                    eyebrow: activeProject.eyebrow,
+                  })
+                }
+              />
+            </div>
+            <div className="project-detail-heading">
+              <h1>{activeProject.title}</h1>
+              <div className="project-tags">{activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+            </div>
             {(() => {
               const caseStudySpec = getCaseStudySpec(activeProject.slug)
               if (caseStudySpec) {
@@ -957,20 +1105,19 @@ export default function App() {
           />
         </section>
 
-        <section id="work" ref={workSectionRef} className="reveal">
+        <section id="work" className="reveal">
           <h2 className="sr-only">Recent projects</h2>
           <div ref={workMascotRef} className="section-mascot-wrap work-mascot-wrap">
             <DotMascot
               mood="work"
               isBelow={false}
               isPresent={workMascotPresent}
-              onPoke={() => setPipChatOpen(true)}
+              onPoke={() => openContextualPip({ kind: 'section', sectionId: 'work' })}
             />
           </div>
           <div className="work-list">
-            {workProjects.map((project, index) => (
+            {workProjects.map((project) => (
               <article
-                ref={index === workProjects.length - 1 ? lastWorkRowRef : undefined}
                 className={`work-showcase-row ${highlightedSearchId === `work:${project.slug}` ? 'search-target-flash' : ''}`}
                 key={project.slug}
                 data-search-id={`work:${project.slug}`}
@@ -1002,7 +1149,7 @@ export default function App() {
               mood="silent"
               isBelow={false}
               isPresent={aboutMascotPresent}
-              onPoke={() => setPipChatOpen(true)}
+              onPoke={() => openContextualPip({ kind: 'section', sectionId: 'about' })}
             />
           </div>
           <h2 className="section-title beyond-title"><span className="beyond-title-word">Beyond</span> skills</h2>
@@ -1036,7 +1183,7 @@ export default function App() {
               mood="silent"
               isBelow={false}
               isPresent={milestonesMascotPresent}
-              onPoke={() => setPipChatOpen(true)}
+              onPoke={() => openContextualPip({ kind: 'section', sectionId: 'background' })}
             />
           </div>
           <MilestonesPath
@@ -1052,7 +1199,7 @@ export default function App() {
               mood="silent"
               isBelow={false}
               isPresent={referencesMascotPresent}
-              onPoke={() => setPipChatOpen(true)}
+              onPoke={() => openContextualPip({ kind: 'section', sectionId: 'references' })}
             />
           </div>
           <ReferencesDeck
@@ -1064,7 +1211,6 @@ export default function App() {
 
         <section
           id="contact"
-          ref={contactSectionRef}
           className={`contact reveal ${highlightedSearchId === 'contact:main' ? 'search-target-flash' : ''}`}
           data-search-id="contact:main"
         >
@@ -1073,19 +1219,40 @@ export default function App() {
               mood="contact"
               isBelow={false}
               isPresent={contactMascotPresent}
-              onPoke={() => setPipChatOpen(true)}
+              onPoke={() => openContextualPip({ kind: 'section', sectionId: 'contact' })}
             />
           </div>
           <div className="contact-grid">
             <div>
               <p className="availability"><span aria-hidden="true" />Employed, eyes open to the market</p>
-              <a
-                className="big-link"
-                href="mailto:agnieszka.w.malik@gmail.com"
-                onClick={() => trackEvent('contact_link_click', { target: 'email' })}
-              >
-                agnieszka.w.malik@gmail.com
-              </a>
+              <div className="contact-email-row">
+                <a
+                  className="contact-email-link"
+                  href="mailto:agnieszka.w.malik@gmail.com"
+                  onClick={() => trackEvent('contact_link_click', { target: 'email' })}
+                >
+                  agnieszka.w.malik@gmail.com
+                </a>
+                <button
+                  type="button"
+                  className={`contact-copy-btn ${emailCopied ? 'copied' : ''}`}
+                  aria-label={emailCopied ? 'Email copied' : 'Copy email address'}
+                  title={emailCopied ? 'Copied!' : 'Copy email address'}
+                  onClick={handleCopyEmail}
+                >
+                  {emailCopied ? (
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.2 8.4 6.4 11.4 12.8 4.8" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" />
+                      <path d="M10.8 5.2V3.9A1.4 1.4 0 0 0 9.4 2.5H3.9a1.4 1.4 0 0 0-1.4 1.4v5.5a1.4 1.4 0 0 0 1.4 1.4h1.3" />
+                    </svg>
+                  )}
+                </button>
+                {emailCopied && <span className="contact-copied-label" role="status">Copied</span>}
+              </div>
               <p className="remote-note">I love working with the team offline, but I'm also available for remote-friendly work.</p>
               <div className="contact-actions">
                 <button
@@ -1189,19 +1356,15 @@ export default function App() {
           </div>
         </div>
       )}
-      {!activeProject && (
-        <DotMascot
-          mood="silent"
-          isBelow={false}
-          isPresent={workDockMascotPresent}
-          className="pip-corner-dock"
-          onPoke={() => setPipChatOpen(true)}
-        />
-      )}
       <PipMiniChat
         isOpen={pipChatOpen}
         onClose={() => setPipChatOpen(false)}
+        context={pipChatContext}
         searchEntries={searchEntries}
+        onOpenCvPreview={() => {
+          trackEvent('cv_preview_open', { source: 'pip_chat' })
+          setCvPreviewOpen(true)
+        }}
         onNavigate={(action: AssistantActionTarget) => {
           if (action.type === 'project' && action.projectSlug) {
             const proj = workProjects.find((p) => p.slug === action.projectSlug)

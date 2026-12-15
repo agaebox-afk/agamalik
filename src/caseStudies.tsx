@@ -239,7 +239,7 @@ export const caseStudiesBySlug: Record<string, CaseStudySpec> = {
   },
   'biek-biedronka': {
     facts: [
-      { label: 'Client', content: 'Biek dla sieci Biedronka' },
+      { label: 'Client', content: 'Biek for Biedronka' },
       { label: 'Timeline', content: 'Q4 2024 – Q3 2025' },
       {
         label: 'Public release',
@@ -664,7 +664,6 @@ function CaseStudyAccordion({
   id,
   searchId,
   highlighted,
-  label,
   title,
   children,
   className = '',
@@ -674,57 +673,15 @@ function CaseStudyAccordion({
   id: string
   searchId: string
   highlighted: boolean
-  label: string
   title: string
   children: React.ReactNode
   className?: string
   open: boolean
   onToggle: (id: string) => void
 }) {
-  const panelRef = useRef<HTMLDivElement>(null)
-  const innerRef = useRef<HTMLDivElement>(null)
-  const animationFrame = useRef<number | null>(null)
-
-  useLayoutEffect(() => {
-    const panel = panelRef.current
-    const inner = innerRef.current
-    if (!panel || !inner) return
-
-    if (animationFrame.current !== null) {
-      cancelAnimationFrame(animationFrame.current)
-    }
-
-    const startHeight = panel.getBoundingClientRect().height
-    panel.style.overflow = 'hidden'
-    panel.style.height = `${startHeight}px`
-    panel.style.transition = 'none'
-    panel.offsetHeight
-    panel.style.transition = ''
-    animationFrame.current = requestAnimationFrame(() => {
-      panel.style.height = open ? `${inner.scrollHeight}px` : '0px'
-      animationFrame.current = null
-    })
-
-    return () => {
-      if (animationFrame.current !== null) {
-        cancelAnimationFrame(animationFrame.current)
-        animationFrame.current = null
-      }
-    }
-  }, [open])
-
-  const handlePanelTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
-    if (event.propertyName !== 'height') return
-    const panel = event.currentTarget
-    if (open) {
-      panel.style.height = 'auto'
-      panel.style.overflow = 'visible'
-    }
-  }
-
   return (
     <div
-      className={`ai-accordion ${highlighted ? 'search-target-flash' : ''} ${className}`}
+      className={`ai-accordion ${open ? 'is-open' : ''} ${highlighted ? 'search-target-flash' : ''} ${className}`}
       data-search-id={searchId}
     >
       <button
@@ -734,21 +691,22 @@ function CaseStudyAccordion({
         aria-controls={`panel-${id}`}
         onClick={() => onToggle(id)}
       >
-        <span className="ui-label">{label}</span>
         <span className="ai-accordion-title" role="heading" aria-level={2}>{title}</span>
-        <span className="ai-accordion-indicator" aria-hidden="true" />
+        <span className="ai-accordion-indicator" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false">
+            <path d="M4 6.2 8 10l4-3.8" />
+          </svg>
+        </span>
       </button>
       <div
         id={`panel-${id}`}
-        ref={panelRef}
         className="ai-accordion-panel"
         role="region"
         aria-label={title}
         aria-hidden={!open}
         inert={!open}
-        onTransitionEnd={handlePanelTransitionEnd}
       >
-        <div ref={innerRef} className="ai-accordion-panel-inner">
+        <div className="ai-accordion-panel-inner">
           <div className="ai-accordion-content">{children}</div>
         </div>
       </div>
@@ -803,23 +761,24 @@ export function CaseStudyView({
         ))}
       </div>
 
-      {spec.sections.map((section) => {
-        const searchId = `project:${slug}:section:${section.id}`
-        return (
-          <CaseStudyAccordion
-            key={section.id}
-            id={section.id}
-            searchId={searchId}
-            highlighted={highlightedSearchId === searchId}
-            open={openSection === section.id}
-            onToggle={toggleSection}
-            label={section.label}
-            title={section.title}
-          >
-            {section.content}
-          </CaseStudyAccordion>
-        )
-      })}
+      <div className="ai-accordion-list">
+        {spec.sections.map((section) => {
+          const searchId = `project:${slug}:section:${section.id}`
+          return (
+            <CaseStudyAccordion
+              key={section.id}
+              id={section.id}
+              searchId={searchId}
+              highlighted={highlightedSearchId === searchId}
+              open={openSection === section.id}
+              onToggle={toggleSection}
+              title={section.title}
+            >
+              {section.content}
+            </CaseStudyAccordion>
+          )
+        })}
+      </div>
     </div>
   )
 }

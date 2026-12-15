@@ -4,13 +4,14 @@ import { ArrowUpRight } from './caseStudies'
 import {
   answerPortfolioQuestion,
   answerTopicById,
+  detectQueryLanguage,
   getTopicActionTarget,
   type AssistantActionTarget,
   type AssistantLanguage,
   type AssistantSuggestion,
 } from './portfolioAssistant'
 import { renderRichAssistantText } from './richText'
-import type { SearchEntry } from './search'
+import { foldText, type SearchEntry } from './search'
 
 const MAX_PIP_QUESTIONS = 5
 const PIP_STORAGE_KEY = 'aga_pip_qa_count'
@@ -26,18 +27,324 @@ interface PipQAItem {
   resolvedTopic?: string
 }
 
+export type PipChatContext =
+  | { kind: 'section'; sectionId: 'work' | 'about' | 'background' | 'references' | 'contact' }
+  | { kind: 'project'; slug: string; title: string; eyebrow: string }
+
+interface PipQuickSuggestion extends AssistantSuggestion {
+  answer: string
+  action?: AssistantActionTarget
+  openCv?: boolean
+}
+
+interface ContextHelpConfig {
+  headerLabel: string
+  greeting: string
+  suggestions: PipQuickSuggestion[]
+}
+
+const projectScopedFacts: Record<
+  string,
+  {
+    summary: string
+    role: string
+    outcomes: string
+    pl: {
+      summary: string
+      role: string
+      outcomes: string
+    }
+  }
+> = {
+  'biek-biedronka': {
+    summary:
+      'From Q4 2024 to Q3 2025, Aga was the founding Product Designer for Biek — an in-house 0-to-1 quick-commerce mobile app built for Biedronka (Poland’s largest retail network) to move off a third-party platform and support express urban grocery delivery.',
+    role:
+      'On Biek, Aga owned product design end-to-end: discovery, information architecture, user flows, cross-platform iOS/Android UI, and building app components using a component library created by a second Product Designer — with thoroughly mapped edge cases through handoff, UAT, and release prep.',
+    outcomes:
+      'Through Biek, Biedronka gained full control over customer data, promotions, and the shopping journey, supported by a clean, consistent component library that accelerated dev implementation and laid a foundation for future expansion.',
+    pl: {
+      summary:
+        'Od Q4 2024 do Q3 2025 Aga była pierwszą Product Designerką aplikacji Biek — stworzonego od zera własnego produktu quick-commerce dla sieci Biedronka, który zastąpił platformę zewnętrzną i wspiera ekspresową dostawę zakupów.',
+      role:
+        'W projekcie Biek odpowiadała za design end-to-end: discovery, architekturę informacji, przepływy użytkownika, UI dla iOS i Androida oraz budowę komponentów aplikacji w oparciu o bibliotekę komponentów stworzoną przez drugiego Product Designera — z dopracowanymi edge-case’ami aż po handoff, testy UAT i premierę.',
+      outcomes:
+        'Biedronka zyskała pełną kontrolę nad danymi użytkowników, promocjami i całą ścieżką zakupową, a zespół developerski otrzymał spójną bibliotekę komponentów przyspieszającą wdrożenia i gotową pod dalszą ekspansję.',
+    },
+  },
+  'ai-painter-assistant': {
+    summary:
+      'Aga led product discovery, research, and PoC validation for an AI technical co-pilot built for professional painting contractors — grounded in verified technical documentation (RAG) rather than a generic chat wrapper.',
+    role:
+      'She ran discovery surveys with 186 contractors (finding 33% lost critical time waiting on technical advice while manual quoting took up to 20% of billable hours), designed the measurement and estimating flows, and validated the PoC and pilot with 42 contractors.',
+    outcomes:
+      'In the pilot with 42 contractors, 82% wanted automated quoting and 84% valued 24/7 verified product guidance — cutting quoting turnaround from ~3 days down to under 30 minutes.',
+    pl: {
+      summary:
+        'Aga prowadziła discovery produktowe, badania oraz walidację PoC technicznego asystenta AI dla wykonawców malarskich — opartego na zweryfikowanej dokumentacji technicznej (RAG), a nie ogólnym czacie.',
+      role:
+        'Przeprowadziła badania z 186 wykonawcami (33% traciło czas czekając na porady techniczne, a wyceny ręczne zajmowały do 20% czasu pracy), zaprojektowała flow wyceny i pomiarów oraz przetestowała PoC i pilotaż z 42 wykonawcami.',
+      outcomes:
+        'W pilotażu wśród 42 wykonawców 82% oczekiwało automatycznych wycen, a 84% doceniło wsparcie 24/7 — czas przygotowania wyceny spadł z ~3 dni do poniżej 30 minut.',
+    },
+  },
+  'lufthansa-live-activities': {
+    summary:
+      'Aga designed real-time flight companions across iOS Lock Screen Live Activities, Dynamic Island, Android Widgets, and Apple Watch to reduce travel anxiety and eliminate constant app checking at airports.',
+    role:
+      'She led UX research (13 Jobs-to-be-Done interviews with business travelers plus an N=177 survey and usability testing), defined the glanceable timing triggers for gate and boarding updates, and aligned the product trio around a 5% app adoption target.',
+    outcomes:
+      'The Lufthansa mobile app went on to win World’s Best Airline App 2024 at the World Aviation Festival — an award earned collectively by the entire product team.',
+    pl: {
+      summary:
+        'Aga zaprojektowała statusy lotów w czasie rzeczywistym na iOS Lock Screen (Live Activities), Dynamic Island, widgety Android i Apple Watch, aby ograniczyć stres podróżnych i ciągłe otwieranie aplikacji na lotnisku.',
+      role:
+        'Prowadziła badania UX (13 wywiadów JTBD z pasażerami biznesowymi, ankietę N=177 i testy użyteczności), zdefiniowała wyzwalacze informacji o bramkach i boardingu oraz pomogła oprzeć cel trio produktowego o 5% adopcji aplikacji.',
+      outcomes:
+        'Aplikacja mobilna Lufthansy zdobyła nagrodę World’s Best Airline App 2024 na World Aviation Festival — wyróżnienie wypracowane przez cały zespół produktowy.',
+    },
+  },
+  'lufthansa-baggage-reporting': {
+    summary:
+      'At Lufthansa Group Digital Hangar, Aga redesigned the self-service delayed and lost baggage reporting flow to reduce passenger stress and make recovery steps transparent.',
+    role:
+      'She mapped end-to-end passenger recovery journeys, ran usability testing to diagnose drop-off and confusing legacy inputs, and crafted a progressive step-by-step reporting flow within Lufthansa Group’s multi-carrier design system.',
+    outcomes:
+      'The redesigned self-service recovery flow removed ambiguity during irregular operations, clarified claim tracking states, and scaled cleanly across Lufthansa Group carriers.',
+    pl: {
+      summary:
+        'W Lufthansa Group Digital Hangar Aga przeprojektowała samoobsługowy proces zgłaszania opóźnionego lub zaginionego bagażu, aby zmniejszyć stres pasażerów i zapewnić jasne etapy odbioru.',
+      role:
+        'Zmapowała całą ścieżkę odzyskiwania bagażu, przeprowadziła testy użyteczności wykrywające problematyczne pola formularza oraz zaprojektowała klarowny proces krok po kroku w ramach wielomarkowego design systemu grupy.',
+      outcomes:
+        'Nowe self-service wyeliminowało niejasności w sytuacjach kryzysowych na lotnisku, uprościło śledzenie statusu zgłoszenia i działa spójnie w liniach lotniczych Lufthansa Group.',
+    },
+  },
+  'macronutrient-tracker': {
+    summary:
+      'MakroMapa was a 0-to-1 nutrition-tracking app built by Aga and her husband for the Polish market to solve estimating macros while eating out.',
+    role:
+      'While her husband led Flutter development, Aga handled UX/UI design, user research, reusable interface component patterns, and organic community promotion.',
+    outcomes:
+      'Growing the product from scratch to an organic community of nearly 1,000 followers turned MakroMapa into Aga’s hands-on lab for real-world product validation and scalable mobile patterns.',
+    pl: {
+      summary:
+        'MakroMapa to aplikacja 0→1 do śledzenia makroskładników stworzona wspólnie z mężem na rynek polski jako odpowiedź na problem liczenia makro w restauracjach.',
+      role:
+        'Mąż odpowiadał za kod w Flutterze, a Aga za UX/UI design, badania użytkowników, wzorce komponentów i promocję produktu w społeczności.',
+      outcomes:
+        'Zbudowana od zera społeczność niemal 1000 obserwujących zamieniła MakroMapę w praktyczne laboratorium walidacji produktu mobilnego i systemów komponentów.',
+    },
+  },
+}
+
+function getContextHelpConfig(context: PipChatContext): ContextHelpConfig {
+  if (context.kind === 'project') {
+    const facts = projectScopedFacts[context.slug] ?? {
+      summary: `I can summarize the problem, scope, and deliverables inside ${context.eyebrow}.`,
+      role: `Ask about Aga’s specific role, research, or handoff collaboration on ${context.eyebrow}.`,
+      outcomes: `Ask about the outcomes and impact achieved on ${context.eyebrow}.`,
+    }
+
+    return {
+      headerLabel: `Pip · ${context.eyebrow}`,
+      greeting: `Reading “${context.eyebrow}”? Ask about this case study specifically — pick a topic below or type your own question:`,
+      suggestions: [
+        { topicId: 'project-summary', label: 'Project overview', answer: facts.summary },
+        { topicId: 'project-role', label: 'Aga’s role & process', answer: facts.role },
+        { topicId: 'project-outcomes', label: 'Key outcomes', answer: facts.outcomes },
+      ],
+    }
+  }
+
+  switch (context.sectionId) {
+    case 'work':
+      return {
+        headerLabel: 'Pip · Recent projects',
+        greeting:
+          'Browsing Aga’s projects? Pick a question about the case studies here — or ask which project fits your team best:',
+        suggestions: [
+          {
+            topicId: 'work-qcommerce',
+            label: '0-to-1 quick-commerce (Biek)',
+            answer: projectScopedFacts['biek-biedronka'].summary,
+            action: { label: 'Open Biek case', type: 'project', projectSlug: 'biek-biedronka' },
+          },
+          {
+            topicId: 'work-lufthansa',
+            label: 'Lufthansa case studies',
+            answer:
+              'Aga worked on two Lufthansa flagship initiatives at Lufthansa Group Digital Hangar: Live Activities (glanceable Lock Screen/Watch flight updates backed by 13 JTBD interviews & N=177 survey) and the self-service Baggage Reporting redesign.',
+            action: { label: 'Open Lufthansa case', type: 'project', projectSlug: 'lufthansa-live-activities' },
+          },
+          {
+            topicId: 'work-ai',
+            label: 'AI Painter Assistant',
+            answer: projectScopedFacts['ai-painter-assistant'].summary,
+            action: { label: 'Open AI assistant case', type: 'project', projectSlug: 'ai-painter-assistant' },
+          },
+        ],
+      }
+    case 'about':
+      return {
+        headerLabel: 'Pip · Beyond skills',
+        greeting:
+          'Looking at Beyond skills? Pick any of Aga’s 3 core principles below for the real examples behind it:',
+        suggestions: [
+          {
+            topicId: 'beyond-question',
+            label: '1. Start with the question',
+            answer:
+              'Aga takes products from discovery to post-launch and brings developers, sales, and support into workshops from day one — uncovering insights that sit in teams as well as research, and following through end-to-end.',
+          },
+          {
+            topicId: 'beyond-evidence',
+            label: '2. Let evidence lead',
+            answer:
+              'Whether running 13 JTBD interviews to align around a 5% adoption target or uncovering that 33% of 186 contractors faced delays awaiting advice, Aga anchors product decisions in real data — and tracks post-launch metrics.',
+          },
+          {
+            topicId: 'beyond-ai',
+            label: '3. Use AI with judgment',
+            answer:
+              'Aga treats AI as a tool for real user problems — grounding AI workflows in verified expert data instead of generic chat, keeping hand-picked user quotes for nuance, and helping set practical team AI standards.',
+          },
+        ],
+      }
+    case 'background':
+      return {
+        headerLabel: 'Pip · Lifetime milestones',
+        greeting:
+          'Exploring Aga’s timeline? Ask about any stage of her progression from architecture to Product Design, aviation, q-commerce, and AI:',
+        suggestions: [
+          {
+            topicId: 'ms-pivot',
+            label: 'Architecture → Product Design',
+            answer:
+              'Between 2018 and 2022, Aga won 1st place in Mazda Design 2018, earned architectural licensure, co-founded MakroMapa (growing ~1,000 organic followers), and formalized her shift into enterprise web and mobile Product Design at SYZYGY Warsaw.',
+          },
+          {
+            topicId: 'ms-aviation',
+            label: 'Aviation Systems & Recognition',
+            answer:
+              'From 2022 to 2025, she worked on Lufthansa Group Digital Hangar projects — aligning a multi-carrier white-label design system, designing Live Activities and baggage recovery, earning W3Cx Web Accessibility & Product Challenge certifications — while Lufthansa won World’s Best Airline App 2024.',
+          },
+          {
+            topicId: 'ms-qcommerce-ai',
+            label: 'Q-commerce & AI (2025–2026)',
+            answer:
+              'In 2025–2026, Aga scaled ultra-fast grocery delivery architecture for Biedronka (Biek) at SYZYGY Warsaw, designed full-cycle RAG AI agent flows for AI Painter Assistant, and led workshops for Sektor 3.0.',
+          },
+        ],
+      }
+    case 'references':
+      return {
+        headerLabel: 'Pip · References',
+        greeting:
+          'Reading the 10 colleague recommendations? Ask what engineers, researchers, or Client Partners specifically emphasize about Aga:',
+        suggestions: [
+          {
+            topicId: 'ref-partners',
+            label: 'Client Partners & Researchers',
+            answer:
+              'Client Partner Agata Kuich and User Researcher Rebecca Beranek emphasize that Aga never designs in isolation from business goals, gets stakeholders aligned through structured workshops, actively seeks data to guide decisions, and turns research directly into action.',
+          },
+          {
+            topicId: 'ref-devs',
+            label: 'Engineers & Tech Leads',
+            answer:
+              'Engineering Manager Michał Stawarz along with iOS/Android developers (Bartosz Olszewski, Farid Shabonov, Marcin Klisz, Andrzej Sitek, Kamil Radzimowski) highlight her rock-solid Design Systems, carefully tested edge cases, smooth dev handoff, and end-to-end feature ownership.',
+          },
+          {
+            topicId: 'ref-designers',
+            label: 'Fellow Designers',
+            answer:
+              'Designers Weronika Jędrasik-Lasota and Aneta Węsławska describe Aga as an exceptional onboarding buddy and connector — pairing deep technical & AI curiosity with accessibility/design system craft and strong team relationships.',
+          },
+        ],
+      }
+    case 'contact':
+      return {
+        headerLabel: 'Pip · Contact',
+        greeting:
+          'Ready to connect with Aga? Check her current status, setup preferences, or preview her CV right here:',
+        suggestions: [
+          {
+            topicId: 'contact-status',
+            label: 'Current status & setup',
+            answer:
+              'Aga is currently employed with her eyes open to the market. She loves collaborating with teams offline/on-site (Warsaw), and is also available for hybrid and remote-friendly roles.',
+          },
+          {
+            topicId: 'contact-direct',
+            label: 'Best way to reach her',
+            answer:
+              'You can email Aga directly at agnieszka.w.malik@gmail.com (there’s also a quick Copy button next to it right here) or message her on https://www.linkedin.com/in/agnieszka-malik/.',
+          },
+          {
+            topicId: 'cv-preview',
+            label: 'Open CV preview',
+            answer: '',
+            openCv: true,
+          },
+        ],
+      }
+  }
+}
+
+function tryProjectScopedAnswer(
+  question: string,
+  context: PipChatContext,
+): { text: string; language: AssistantLanguage } | null {
+  if (context.kind !== 'project') return null
+  const q = foldText(question)
+  const facts = projectScopedFacts[context.slug]
+  if (!facts) return null
+
+  const explicitOtherTopic =
+    /(lufthansa|baggage|live activit|painter|makromapa|biek|biedronka|salary|rate|zarobk|stawk|wynagrodz|availab|dostepn|contact|kontakt|email|mail|linkedin|cv|resume|pip|age|ugly|brzydk|calendar|kalendarz|schedule|book|umow|milestone|reference|referenc|beyond|skill|architect)/i.test(
+      q,
+    )
+  if (explicitOtherTopic) return null
+
+  const asksRoleOrProcess =
+    /(role|rola|process|proces|research|badan|discovery|workshop|warsztat|design system|figma|how did|jak powst|co robil)/i.test(
+      q,
+    )
+  const asksOutcomesOrAchievements =
+    /(achiev|osiagn|outcome|wynik|result|metric|metryk|impact|success|sukces|effect|efekt|kpi|stat|liczby)/i.test(
+      q,
+    )
+  const asksSummary =
+    /(summary|summarize|overview|podsumuj|o czym|what is this|case study|project|projekt|goal|cel|scope|zakres|about)/i.test(
+      q,
+    )
+
+  if (!asksRoleOrProcess && !asksOutcomesOrAchievements && !asksSummary) return null
+
+  const lang = detectQueryLanguage(question)
+  const scoped = lang === 'pl' ? facts.pl : facts
+  if (asksOutcomesOrAchievements) return { text: scoped.outcomes, language: lang === 'pl' ? 'pl' : 'en' }
+  if (asksRoleOrProcess) return { text: scoped.role, language: lang === 'pl' ? 'pl' : 'en' }
+  return { text: scoped.summary, language: lang === 'pl' ? 'pl' : 'en' }
+}
+
 interface PipMiniChatProps {
   isOpen: boolean
   onClose: () => void
+  context: PipChatContext
   searchEntries: SearchEntry[]
   onNavigate: (action: AssistantActionTarget) => void
+  onOpenCvPreview?: () => void
 }
 
 export default function PipMiniChat({
   isOpen,
   onClose,
+  context,
   searchEntries,
   onNavigate,
+  onOpenCvPreview,
 }: PipMiniChatProps) {
   const [questionInput, setQuestionInput] = useState('')
   const [qaItems, setQaItems] = useState<PipQAItem[]>([])
@@ -55,6 +362,7 @@ export default function PipMiniChat({
 
   const bodyRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const helpConfig = getContextHelpConfig(context)
 
   const latestQa = qaItems[qaItems.length - 1]
   const latestQaWords = latestQa ? latestQa.answer.split(/(\s+)/) : []
@@ -125,7 +433,17 @@ export default function PipMiniChat({
     const trimmed = questionInput.trim()
     if (!trimmed || remaining <= 0) return
 
-    const reply = answerPortfolioQuestion(trimmed, searchEntries)
+    const scopedProjectReply = tryProjectScopedAnswer(trimmed, context)
+    const reply = scopedProjectReply
+      ? {
+          text: scopedProjectReply.text,
+          language: scopedProjectReply.language,
+          isPolish: scopedProjectReply.language === 'pl',
+          needsConfirmation: false,
+          suggestions: undefined,
+          action: undefined,
+        }
+      : answerPortfolioQuestion(trimmed, searchEntries)
     const nextUsed = Math.min(MAX_PIP_QUESTIONS, questionsUsed + 1)
     const nextRemaining = Math.max(0, MAX_PIP_QUESTIONS - nextUsed)
     const language = reply.language ?? (reply.isPolish ? 'pl' : 'en')
@@ -188,6 +506,37 @@ export default function PipMiniChat({
     ])
   }
 
+  const handleQuickContextTopic = (suggestion: PipQuickSuggestion) => {
+    if (suggestion.openCv && onOpenCvPreview) {
+      trackEvent('pip_context_quick_click', {
+        context: context.kind === 'project' ? context.slug : context.sectionId,
+        topic_id: suggestion.topicId,
+      })
+      onClose()
+      onOpenCvPreview()
+      return
+    }
+    const answer = suggestion.answer
+    const action = suggestion.action
+
+    trackEvent('pip_context_quick_click', {
+      context: context.kind === 'project' ? context.slug : context.sectionId,
+      topic_id: suggestion.topicId,
+    })
+
+    setQaItems((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        question: suggestion.label,
+        answer,
+        action,
+        isPolish: false,
+        language: 'en',
+      },
+    ])
+  }
+
   let limitNote: React.ReactNode
   if (remaining === 0) {
     limitNote = (
@@ -201,13 +550,18 @@ export default function PipMiniChat({
   }
 
   return (
-    <div className="pip-chat-popover" role="dialog" aria-modal="false" aria-label="Chat with Pip">
+    <div
+      className={`pip-chat-popover ${context.kind === 'section' && context.sectionId === 'contact' ? 'is-contact-context' : ''}`}
+      role="dialog"
+      aria-modal="false"
+      aria-label="Chat with Pip"
+    >
       <div className="intro-chat-glow" aria-hidden="true" />
       <div className="pip-chat-card">
         <div className="pip-chat-header">
           <div className="pip-chat-title">
             <span className="pip-chat-dot-mini" aria-hidden="true" />
-            <span>Pip · Quick guide</span>
+            <span>{helpConfig.headerLabel}</span>
           </div>
           <button
             type="button"
@@ -223,9 +577,19 @@ export default function PipMiniChat({
           <div className="intro-chat-message is-assistant">
             <span className="intro-chat-sender">Pip</span>
             <div className="intro-chat-bubble">
-              <p>
-                Hi! Ask me anything about Aga — or let me take you straight to the project or section you’re looking for.
-              </p>
+              <p>{helpConfig.greeting}</p>
+            </div>
+            <div className="intro-chat-suggestions" role="group" aria-label="Suggested section help">
+              {helpConfig.suggestions.map((suggestion) => (
+                <button
+                  key={`${helpConfig.headerLabel}-${suggestion.topicId}`}
+                  type="button"
+                  className="intro-chat-suggestion-btn"
+                  onClick={() => handleQuickContextTopic(suggestion)}
+                >
+                  {suggestion.label}
+                </button>
+              ))}
             </div>
           </div>
 
